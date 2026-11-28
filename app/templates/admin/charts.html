@@ -1,0 +1,52 @@
+{# Server-drawn SVG charts. Geometry uses attributes only: admin pages forbid inline styles. #}
+
+{% macro change(value, suffix=' vs previous period') -%}
+{% if value is none %}<span class="admin-change">No earlier data</span>
+{% elif value > 0 %}<span class="admin-change" data-trend="up">+{{ value }}%{{ suffix }}</span>
+{% elif value < 0 %}<span class="admin-change" data-trend="down">{{ value }}%{{ suffix }}</span>
+{% else %}<span class="admin-change">No change{{ suffix }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro daily(series, peak, title, height=168) -%}
+{% set n = series|length %}
+{% set width = 1000 %}
+{% set gap = 6 if n <= 14 else 3 if n <= 31 else 1.5 %}
+{% set bar = (width - gap * (n - 1)) / n %}
+{% set top = peak if peak > 0 else 1 %}
+{% set room = height - 2 %}
+<figure class="admin-chart">
+    <div class="admin-chart__plot">
+        <span class="admin-chart__max" aria-hidden="true">{{ peak }}</span>
+        <svg viewBox="0 0 {{ width }} {{ height }}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <line class="admin-chart__grid" x1="0" x2="{{ width }}" y1="1" y2="1"/>
+            <line class="admin-chart__grid" x1="0" x2="{{ width }}" y1="{{ height / 2 }}" y2="{{ height / 2 }}"/>
+            {% for s in series %}{% set x = loop.index0 * (bar + gap) %}
+            {% set hv = [s.views / top * room, 2]|max if s.views else 0 %}
+            {% set hp = [s.visitors / top * room, 2]|max if s.visitors else 0 %}
+            <g class="admin-chart__day{% if loop.last %} is-today{% endif %}">
+                <title>{{ s.label }}: {{ s.views }} page {{ 'view' if s.views == 1 else 'views' }}, {{ s.visitors }} {{ 'visitor' if s.visitors == 1 else 'visitors' }}</title>
+                <rect class="admin-chart__hit" x="{{ x }}" y="0" width="{{ bar }}" height="{{ height }}"/>
+                {% if hv %}<rect class="admin-chart__views" x="{{ x }}" y="{{ height - hv }}" width="{{ bar }}" height="{{ hv }}"/>{% else %}<rect class="admin-chart__none" x="{{ x }}" y="{{ height - 1.5 }}" width="{{ bar }}" height="1.5"/>{% endif %}
+                {% if hp %}<rect class="admin-chart__visitors" x="{{ x + bar * 0.2 }}" y="{{ height - hp }}" width="{{ bar * 0.6 }}" height="{{ hp }}"/>{% endif %}
+            </g>{% endfor %}
+        </svg>
+    </div>
+    <div class="admin-chart__axis" aria-hidden="true"><span>{{ series[0].label }}</span>{% if n > 2 %}<span>{{ series[n // 2].label }}</span>{% endif %}<span>{{ series[-1].label }}</span></div>
+    <figcaption class="admin-chart__legend"><span data-key="views">Page views</span><span data-key="visitors">Visitors</span></figcaption>
+    <table class="sr-only"><caption>{{ title }}</caption><thead><tr><th scope="col">Day</th><th scope="col">Page views</th><th scope="col">Visitors</th></tr></thead>
+    <tbody>{% for s in series %}<tr><th scope="row">{{ s.label }}</th><td>{{ s.views }}</td><td>{{ s.visitors }}</td></tr>{% endfor %}</tbody></table>
+</figure>
+{%- endmacro %}
+
+{# A ranked list with a share bar per row (pages, sources, devices). #}
+{% macro ranked(rows, name_key='name', empty='Nothing counted yet.', detail=none) -%}
+{% if rows %}
+<ol class="admin-ranked">
+{% for row in rows %}<li>
+    <span class="admin-ranked__name">{{ caller(row) if caller is defined else row[name_key] }}</span>
+    <span class="admin-ranked__value">{{ '{:,}'.format(row.views) }}</span>
+    <svg class="admin-ranked__bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="admin-ranked__track" width="100" height="4" rx="2"/><rect class="admin-ranked__fill" width="{{ [row.share, 1]|max }}" height="4" rx="2"/></svg>
+</li>{% endfor %}
+</ol>
+{% else %}<p class="admin-empty">{{ empty }}</p>{% endif %}
+{%- endmacro %}

@@ -5,7 +5,9 @@
     {% include 'components/page-preview-notice.html' %}
     <header class="page-hero" data-enter>
         <div class="page-hero__body">
-            <h1 class="site-heading type-title mb-8">Guides</h1>
+            <h1 class="site-heading">{{ collection_content.heading }}<br>
+                <span>{{ collection_content.accent }}</span>
+            </h1>
             <p>{{ collection_content.intro }}</p>
         </div>
         <div class="page-hero__art" data-draw>{% include 'drawings/checklist.svg' %}</div>

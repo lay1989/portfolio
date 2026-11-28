@@ -7,7 +7,7 @@
 {%- endmacro %}
 
 {% macro publication_status(entry) -%}
-<span class="admin-status" data-state="{{ 'draft' if entry.published is none else 'changed' if entry.draft != entry.published else 'published' }}">{{ 'Draft' if entry.published is none else 'Published · Unpublished changes' if entry.draft != entry.published else 'Published' }}</span>
+<span class="admin-status" data-state="{{ 'draft' if entry.published is none else 'changed' if entry.draft != entry.published else 'published' }}"><span class="admin-track" aria-hidden="true"><i></i><i></i><i></i></span>{{ 'Draft' if entry.published is none else 'Published · Unpublished changes' if entry.draft != entry.published else 'Published' }}</span>
 {%- endmacro %}
 
 {% macro save_controls(unsaved=false, entry=none, identity='editor-save-controls') -%}

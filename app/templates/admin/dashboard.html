@@ -1,77 +1,117 @@
 {% extends 'admin/base.html' %}
 {% from 'admin/workspace-ui.html' import publication_status %}
+{% from 'admin/charts.html' import daily, change, ranked %}
+{% from 'admin/icons.html' import icon %}
 {% block title %}Overview{% endblock %}
 {% block content %}
-<header class="admin-page-heading">
+{% set kinds={'project':'Project','post':'Article','tool':'Tool','guide':'Guide'} %}
+<header class="admin-heading">
     <div>
-        <h1 class="site-heading type-title">Website manager</h1>
-        <p class="ui-muted">Pick up an edit, add something new, or change what the website says.</p>
-    </div>
-    <div class="ui-row admin-quick-actions" aria-label="Create content">
-        <a class="ui-button" href="{{ url_for('admin.new_entry',kind='project') }}">Add project</a>
-        <a class="ui-button" data-variant="secondary" href="{{ url_for('admin.new_entry',kind='post') }}">Write an article</a>
-        <form action="{{ url_for('admin.new_tool') }}" method="post">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="ui-button" data-variant="secondary">Add a Tool</button>
-        </form>
-        <a class="ui-button" data-variant="secondary" href="{{ url_for('admin.new_entry',kind='guide') }}">Add a guide</a>
+        <h1 class="site-heading type-title">Overview</h1>
+        <p class="ui-muted">How the website is doing, and what you worked on last.</p>
     </div>
 </header>
 
-<section class="admin-block" aria-labelledby="workspace-content-title">
-    <h2 class="site-heading admin-block__title" id="workspace-content-title">Your content</h2>
-    <ul class="admin-collection-summary">
-        {% for group in totals %}
-        <li data-collection="{{ group.kind }}">
-            <a href="{{ url_for('admin.manage_collection',kind=group.kind) }}">
-                <span class="admin-collection-summary__name">{{ group.label }}</span>
-                <strong>{{ group.total }}</strong>
-                <span class="ui-muted">{{ group.published }} published · {{ group.drafts }} {{ 'draft' if group.drafts == 1 else 'drafts' }}</span>
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
-</section>
+<div class="admin-overview">
+    <div class="admin-overview__main">
+        <section class="admin-card" aria-labelledby="visits-title">
+            <header class="admin-card__head">
+                <h2 id="visits-title">Visitors, last 14 days <span class="admin-card__note">compared with the 14 days before</span></h2>
+                <a class="admin-card__link" href="{{ url_for('admin.visitors') }}">All visitor details{{ icon('arrow-right') }}</a>
+            </header>
+            <dl class="admin-stats">
+                {% for key,label in [('views','Page views'),('visitors','Visitors'),('clicks','Link clicks'),('inquiries','Inquiries')] %}
+                <div class="admin-stat"><dt>{{ label }}</dt><dd><span class="admin-stat__value">{{ '{:,}'.format(visits.totals[key]) }}</span>{{ change(visits.change[key], '') }}</dd></div>
+                {% endfor %}
+            </dl>
+            {% if visits.has_data %}
+            {{ daily(visits.series, visits.peak, 'Page views and visitors per day, last 14 days') }}
+            {% else %}
+            <div class="admin-card__empty">
+                <p><b>Counting has started.</b> Visits appear here as people open the website. Your own visits while signed in are not counted.</p>
+            </div>
+            {% endif %}
+        </section>
 
-<section class="admin-block" aria-labelledby="recent-edits-title">
-    <div class="admin-block__heading">
-        <h2 class="site-heading admin-block__title" id="recent-edits-title">Recently edited</h2>
-        <p class="ui-muted">Your eight most recently updated entries. Collection order stays the same.</p>
+        <section class="admin-card" aria-labelledby="recent-edits-title">
+            <header class="admin-card__head">
+                <h2 id="recent-edits-title">Recently edited</h2>
+                <span class="admin-card__note">Your 8 latest changes</span>
+            </header>
+            {% if recent %}
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th scope="col">Title</th><th scope="col" class="is-wide">Type</th><th scope="col">Status</th><th scope="col" class="is-num">Views · 30d</th><th scope="col" class="is-num is-wide">Edited</th></tr></thead>
+                <tbody>
+                {% for entry in recent %}
+                <tr data-recent-entry="{{ entry.id }}">
+                    <th scope="row"><a class="admin-entry-link" href="{{ url_for('admin.edit_entry',entry_id=entry.id) }}">{{ entry.draft.title }}</a></th>
+                    <td class="ui-muted is-wide">{{ kinds[entry.kind] }}</td>
+                    <td>{{ publication_status(entry) }}</td>
+                    <td class="is-num">{{ entry_views.get(entry.path, 0) if entry.published is not none else '–' }}</td>
+                    <td class="is-num ui-muted is-wide"><time datetime="{{ entry.updated_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ entry.updated_at.strftime('%d %b') }}</time></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+            {% else %}
+            <p class="admin-card__empty">Create your first project, article, Tool or guide from the <b>New</b> button at the top.</p>
+            {% endif %}
+        </section>
     </div>
-    <ol class="admin-recent-list">
-        {% for entry in recent %}
-        <li data-recent-entry="{{ entry.id }}">
-            <article class="admin-recent-entry">
-                <h3><a class="admin-entry-link" href="{{ url_for('admin.edit_entry',entry_id=entry.id) }}">{{ entry.draft.title }}</a></h3>
-                <span class="site-tag">{{ {'project':'Project','post':'Article','tool':'Tool','guide':'Guide'}[entry.kind] }}</span>
-                {{ publication_status(entry) }}
-                <time class="ui-muted" datetime="{{ entry.updated_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ entry.updated_at.strftime('%d %b %Y') }}</time>
-            </article>
-        </li>
-        {% else %}
-        <li class="admin-empty">Create your first project, article, or Tool using the buttons above.</li>
-        {% endfor %}
-    </ol>
-</section>
 
-<section class="admin-block" aria-labelledby="workspace-website-title">
-    <div class="admin-block__heading">
-        <h2 class="site-heading admin-block__title" id="workspace-website-title">What the website says</h2>
-        <p class="ui-muted">Text and settings shared across pages. Each keeps its own drafts and history.</p>
-    </div>
-    <ul class="admin-shortcuts">
-        <li><a href="{{ url_for('page_admin.edit',key='homepage') }}"><strong>Homepage text</strong><span class="ui-muted">Headline, sections, services, steps and reviews</span></a></li>
-        <li><a href="{{ url_for('publishing.homepage') }}"><strong>Homepage selections</strong><span class="ui-muted">Which projects, articles and Tools lead the page</span></a></li>
-        <li><a href="{{ url_for('page_admin.edit',key='branding') }}"><strong>Branding and navigation</strong><span class="ui-muted">Name, logo, footer and menu order</span></a></li>
-        <li><a href="{{ url_for('page_admin.edit',key='contact') }}"><strong>Contact details</strong><span class="ui-muted">Email, booking link, call length and reply note</span></a></li>
-    </ul>
-</section>
+    <div class="admin-overview__side">
+        <section class="admin-card" aria-labelledby="inquiries-title" id="inquiries">
+            <header class="admin-card__head">
+                <h2 id="inquiries-title">Inquiries</h2>
+                <a class="admin-card__link" href="{{ url_for('admin.inquiries') }}">{{ inquiry_count }} saved{{ icon('arrow-right') }}</a>
+            </header>
+            {% if latest_inquiries %}
+            <ul class="admin-inbox">
+                {% for inquiry in latest_inquiries %}
+                <li><a href="{{ url_for('admin.inquiries') }}#inquiry-{{ inquiry.id }}">
+                    <span class="admin-inbox__who">{{ inquiry.name }}</span>
+                    <time class="ui-muted" datetime="{{ inquiry.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ inquiry.created_at.strftime('%d %b') }}</time>
+                    <span class="admin-inbox__text">{{ inquiry.message|truncate(90) }}</span>
+                </a></li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="admin-card__empty">No messages yet. When someone sends the contact form, it lands here.</p>
+            {% endif %}
+        </section>
 
-<div id="inquiries" class="admin-inquiry-shortcut">
-    <div>
-        <h2 class="site-heading admin-block__title">Inquiries</h2>
-        <p class="ui-muted">{{ inquiry_count }} saved {{ 'message' if inquiry_count == 1 else 'messages' }}.</p>
+        <section class="admin-card" aria-labelledby="top-pages-title">
+            <header class="admin-card__head">
+                <h2 id="top-pages-title">Top pages</h2>
+                <span class="admin-card__note">Views · 14 days</span>
+            </header>
+            {% call(row) ranked(visits.pages[:5], empty='No page views yet.') %}<a href="{{ row.name }}" target="_blank" rel="noopener" title="{{ row.name }}">{{ row.title }}</a>{% endcall %}
+        </section>
+
+        <section class="admin-card" aria-labelledby="workspace-content-title">
+            <header class="admin-card__head"><h2 id="workspace-content-title">Your content</h2></header>
+            <ul class="admin-collection-summary">
+                {% for group in totals %}
+                <li data-collection="{{ group.kind }}">
+                    <a href="{{ url_for('admin.manage_collection',kind=group.kind) }}">
+                        <span class="admin-collection-summary__name">{{ group.label }}</span>
+                        <strong>{{ group.total }}</strong>
+                        <span class="ui-muted">{{ group.published }} published · {{ group.drafts }} {{ 'draft' if group.drafts == 1 else 'drafts' }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="admin-card" aria-labelledby="workspace-website-title">
+            <header class="admin-card__head"><h2 id="workspace-website-title">What the website says</h2></header>
+            <ul class="admin-shortcuts">
+                <li><a href="{{ url_for('page_admin.edit',key='homepage') }}"><span>Homepage text</span><small>Headline, services, steps and reviews</small></a></li>
+                <li><a href="{{ url_for('publishing.homepage') }}"><span>Homepage selections</span><small>Which work leads the homepage</small></a></li>
+                <li><a href="{{ url_for('page_admin.edit',key='branding') }}"><span>Branding &amp; navigation</span><small>Name, logo, footer and menu</small></a></li>
+                <li><a href="{{ url_for('page_admin.edit',key='contact') }}"><span>Contact details</span><small>Email, booking link and reply note</small></a></li>
+            </ul>
+        </section>
     </div>
-    <a class="ui-button" data-variant="secondary" href="{{ url_for('admin.inquiries') }}">View inquiries</a>
 </div>
 {% endblock %}

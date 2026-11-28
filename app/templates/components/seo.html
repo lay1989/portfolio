@@ -1,7 +1,7 @@
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.description }}">
 <meta name="author" content="{{ branding.ownerName }}">
-<link rel="canonical" href="{{ page.get('canonical', site.url + request.path) }}">
+{% if not page.get('noindex') %}<link rel="canonical" href="{{ page.get('canonical', site.url + request.path) }}">{% endif %}
 <meta name="robots" content="{{ 'noindex, nofollow' if is_preview or not production or not config.SEARCH_INDEXING_ENABLED else 'noindex, follow' if page.get('noindex') else 'index, follow' }}">
 <meta property="og:type" content="{{ page.get('ogType','website') }}">
 <meta property="og:site_name" content="{{ branding.ownerName }}">

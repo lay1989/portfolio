@@ -17,3 +17,6 @@ __pycache__/
 .agents/
 .taste-skill/
 .impeccable/hook.cache.json
+
+# Private server runbook (contains key locations and server details)
+docs/server-operations.md

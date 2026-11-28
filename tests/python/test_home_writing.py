@@ -32,20 +32,30 @@ def curate(app, count):
 
 
 @pytest.mark.parametrize('count', [0, 1, 2, 3])
-def test_curated_articles_keep_owner_order_and_adapt_to_empty_or_small_sets(client, app, count):
+def test_curated_articles_come_first_and_newest_articles_fill_the_rest(client, app, count):
     identities = curate(app, count)
+    with app.app_context():
+        newest = [row.id for row in sorted(
+            db.session.scalars(db.select(Entry).where(Entry.kind == 'post', Entry.published.is_not(None))
+                               .order_by(Entry.position, Entry.id)),
+            key=lambda row: row.published.get('date', ''), reverse=True) if row.id not in identities]
     section = writing(client.get('/'))
-    if not count:
-        assert not section
-        assert 'id="services"' in client.get('/').get_data(as_text=True)
-        return
-    assert re.findall(r'data-post="([^"]+)"', section) == identities
+    assert re.findall(r'data-post="([^"]+)"', section) == identities + newest[:3 - count]
     assert section.count('home-writing-entry--lead') == 1
-    assert section.count('<h3') == count
-    assert section.count('class="home-writing-image"') == count
-    assert section.count('loading="lazy"') == count
+    assert section.count('<h3') == 3
+    assert section.count('class="home-writing-image"') == 3
+    assert section.count('loading="lazy"') == 3
     assert 'line-clamp' not in section
     assert 'href="/blog.html"' in section
+
+
+def test_writing_hides_only_without_published_articles(client, app):
+    with app.app_context():
+        for row in db.session.scalars(db.select(Entry).where(Entry.kind == 'post')):
+            row.published = None
+        db.session.commit()
+    text = client.get('/').get_data(as_text=True)
+    assert '<section id="latest-posts"' not in text and 'id="services"' in text
 
 
 def test_only_published_articles_and_images_render_without_private_draft_leaks(client, app):
@@ -94,8 +104,9 @@ def test_writing_respects_published_thumbnail_mobile_crop_cover_fallback_and_rem
         sync_references(row)
         db.session.commit()
     section = writing(owner.get('/'))
-    assert 'class="home-writing-image"' not in section and '<img' not in section
-    assert escape(title) in section and 'Read article' in section
+    lead = section.split('data-post="', 2)[1]
+    assert lead.startswith(identity) and 'class="home-writing-image"' not in lead and '<img' not in lead
+    assert escape(title) in lead and 'Read article' in lead
 
 
 def test_writing_section_copy_uses_preview_draft_and_publication(owner, app):

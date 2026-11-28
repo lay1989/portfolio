@@ -34,6 +34,7 @@ from .models import (
     now,
 )
 from .services.addresses import address_available, content_address
+from .services.analytics import views_by_path
 from .services.collections import collection, order_snapshot
 from .services.content import (
     BLOCK_TYPES,
@@ -72,6 +73,32 @@ def private(response):
         "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )
     return response
+
+
+@admin.app_context_processor
+def admin_counts():
+    """Live counts for the section panel; only computed for the signed-in owner."""
+    if not request.path.startswith("/admin") or not current_user.is_authenticated:
+        return {}
+    counts = dict(
+        db.session.execute(
+            db.select(Entry.kind, db.func.count()).group_by(Entry.kind)
+        ).all()
+    )
+    counts["inquiries"] = db.session.scalar(
+        db.select(db.func.count())
+        .select_from(Inquiry)
+        .where(Inquiry.spam_reason.is_(None))
+    )
+    counts["inquiries_recent"] = db.session.scalar(
+        db.select(db.func.count())
+        .select_from(Inquiry)
+        .where(
+            Inquiry.spam_reason.is_(None),
+            Inquiry.created_at >= now() - timedelta(days=7),
+        )
+    )
+    return {"admin_counts": counts}
 
 
 @admin.route("/setup", methods=["GET", "POST"])
@@ -202,12 +229,26 @@ def dashboard():
     recent = db.session.scalars(
         db.select(Entry).order_by(Entry.updated_at.desc(), Entry.id.desc()).limit(8)
     ).all()
-    inquiry_count = db.session.scalar(db.select(db.func.count()).select_from(Inquiry))
+    inquiry_count = db.session.scalar(
+        db.select(db.func.count())
+        .select_from(Inquiry)
+        .where(Inquiry.spam_reason.is_(None))
+    )
+    from .services.analytics import report
+
     return render_template(
         "admin/dashboard.html",
         totals=totals,
         recent=recent,
         inquiry_count=inquiry_count,
+        latest_inquiries=db.session.scalars(
+            db.select(Inquiry)
+            .where(Inquiry.spam_reason.is_(None))
+            .order_by(Inquiry.created_at.desc(), Inquiry.id.desc())
+            .limit(3)
+        ).all(),
+        visits=report("14"),
+        entry_views=views_by_path(30),
     )
 
 
@@ -220,8 +261,19 @@ def inquiries():
     page = request.args.get("page", "1")
     if not page.isascii() or not page.isdigit() or len(page) > 8 or int(page) < 1:
         abort(404)
+    folder = request.args.get("folder", "inbox")
+    if folder not in ("inbox", "spam"):
+        abort(404)
+    is_spam = Inquiry.spam_reason.is_not(None)
+    folder_counts = dict(
+        db.session.execute(
+            db.select(is_spam, db.func.count()).select_from(Inquiry).group_by(is_spam)
+        ).all()
+    )
     pagination = db.paginate(
-        db.select(Inquiry).order_by(Inquiry.created_at.desc(), Inquiry.id.desc()),
+        db.select(Inquiry)
+        .where(is_spam if folder == "spam" else Inquiry.spam_reason.is_(None))
+        .order_by(Inquiry.created_at.desc(), Inquiry.id.desc()),
         page=int(page),
         per_page=20,
         max_per_page=20,
@@ -240,9 +292,41 @@ def inquiries():
             )
         },
         email_enabled=current_app.config["INQUIRY_EMAIL_ENABLED"],
+        folder=folder,
+        inbox_count=folder_counts.get(False, 0),
+        spam_count=folder_counts.get(True, 0),
         page_url=lambda number: url_for(
-            "admin.inquiries", **({"page": number} if number > 1 else {})
+            "admin.inquiries",
+            **({"folder": "spam"} if folder == "spam" else {}),
+            **({"page": number} if number > 1 else {}),
         ),
+    )
+
+
+@admin.post("/inquiries/<int:inquiry_id>/spam")
+@login_required
+def file_inquiry(inquiry_id):
+    """Move one message between the inbox and spam. Nothing is deleted."""
+    inquiry = db.get_or_404(Inquiry, inquiry_id)
+    action = request.form.get("action")
+    if action == "spam":
+        inquiry.spam_reason = inquiry.spam_reason or "Marked as spam by you"
+        flash("Moved to spam.")
+        folder = "inbox"
+    elif action == "inbox":
+        from .models import InquiryDelivery
+        from .services.inquiries import queue_notification
+
+        inquiry.spam_reason = None
+        if db.session.get(InquiryDelivery, inquiry.id) is None:
+            queue_notification(inquiry)  # email it now, as it was never sent
+        flash("Moved to the inbox.")
+        folder = "spam"
+    else:
+        abort(400)
+    db.session.commit()
+    return redirect(
+        url_for("admin.inquiries", **({"folder": "spam"} if folder == "spam" else {}))
     )
 
 
@@ -266,6 +350,7 @@ def manage_collection(kind):
             )
         },
         order_snapshot=order_snapshot(kind),
+        entry_views=views_by_path(30),
         total_entries=db.session.scalar(
             db.select(db.func.count()).select_from(Entry).where(Entry.kind == kind)
         ),

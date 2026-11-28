@@ -133,8 +133,31 @@ def edit_asset(asset_id):
             db.select(uses.c.state, db.func.count()).group_by(uses.c.state)
         )
     )
+    # Draft and published content must keep their images; old saved versions may let go.
+    in_use = any(state != "revision" for state, _ in references)
     if request.method == "POST":
         action = request.form.get("action", "save")
+        if action == "delete":
+            if in_use:
+                flash(
+                    "This image is used by a draft or published page. Remove it there first, then delete it.",
+                    "error",
+                )
+                return redirect(url_for("media.edit_asset", asset_id=asset.id))
+            if request.form.get("confirm") != "1":
+                flash(
+                    "Tick the box to confirm the image should be deleted permanently.",
+                    "error",
+                )
+                return redirect(url_for("media.edit_asset", asset_id=asset.id))
+            title = asset.title
+            for model in (MediaReference, PageMediaReference):
+                db.session.execute(db.delete(model).where(model.asset_id == asset.id))
+            db.session.delete(asset)
+            db.session.commit()
+            shutil.rmtree(storage_root() / asset_id, ignore_errors=True)
+            flash(f"“{title}” was deleted permanently.")
+            return redirect(url_for("media.library"))
         if action == "archive":
             if references:
                 flash(
@@ -156,7 +179,10 @@ def edit_asset(asset_id):
                     "error",
                 )
                 return render_template(
-                    "admin/media-detail.html", asset=asset, references=references
+                    "admin/media-detail.html",
+                    asset=asset,
+                    references=references,
+                    in_use=in_use,
                 ), 422
             asset.title, asset.default_alt = title, alt
             flash(
@@ -167,7 +193,7 @@ def edit_asset(asset_id):
         db.session.commit()
         return redirect(url_for("media.edit_asset", asset_id=asset.id))
     return render_template(
-        "admin/media-detail.html", asset=asset, references=references
+        "admin/media-detail.html", asset=asset, references=references, in_use=in_use
     )
 
 

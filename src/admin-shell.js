@@ -56,4 +56,14 @@ export function initAdminNavigation(doc = document, host = window) {
     };
 }
 
-if (typeof document !== 'undefined') initAdminNavigation();
+/** The New menu is a native <details>; close it on outside click or Escape. */
+export function initNewMenu(doc = document) {
+    const menu = doc.querySelector('[data-admin-new]');
+    if (!menu) return;
+    doc.addEventListener('click', event => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
+    doc.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+}
+
+if (typeof document !== 'undefined') { initAdminNavigation(); initNewMenu(); }

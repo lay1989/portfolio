@@ -2,7 +2,7 @@
  * Dynamic components injection and page-specific interactive logic.
  */
 
-import { submitContactForm } from './api.js';
+import { solveContactChallenge, submitContactForm } from './api.js';
 import { trackContactAction } from './analytics.js';
 
 /**
@@ -16,6 +16,14 @@ export function initContactForm() {
     const status = document.getElementById('contact-status');
     const button = form.querySelector('[type="submit"]');
     let sending = false;
+    // Start the spam puzzle as soon as someone starts filling in the form, so it
+    // is usually solved before they press Send. Each answer is used once.
+    let proof = null;
+    const prove = () => {
+        proof = proof || solveContactChallenge().catch(error => { proof = null; throw error; });
+        return proof;
+    };
+    form.addEventListener('focusin', () => { if (form.querySelector('[name="csrf_token"]')) prove().catch(() => {}); });
 
     form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -28,7 +36,12 @@ export function initContactForm() {
         status.textContent = 'Sending your project details…';
         status.dataset.state = 'sending';
         try {
-            const response = await submitContactForm(new FormData(form));
+            const fields = new FormData(form);
+            if (fields.has('csrf_token')) {
+                fields.set('altcha', await prove());
+                proof = null;
+            }
+            const response = await submitContactForm(fields);
             if (response.status === 429) {
                 status.textContent = 'Please wait before sending another message. Your details are still here. You can also use the email link below.';
                 status.dataset.state = 'error';

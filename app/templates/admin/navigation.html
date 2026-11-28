@@ -1,23 +1,81 @@
+{% from 'admin/icons.html' import icon %}
+{% set AREAS = {
+    'home': ('Home', 'home', 'admin.dashboard', {}),
+    'content': ('Content', 'content', 'admin.manage_collection', {'kind': 'project'}),
+    'website': ('Website', 'website', 'page_admin.edit', {'key': 'homepage'}),
+} %}
+
+{# Which area a page belongs to, from the page key base.html works out. #}
+{% macro area_of(active) -%}
+{{ 'content' if active in ('project','post','tool','guide','images') else 'website' if active in ('homepage_text','homepage','branding','contact','about') else 'advanced' if active in ('design','prototype','identity') else 'home' }}
+{%- endmacro %}
+
+{% macro counts_label(n) %}{% if n is not none %}<span class="admin-nav__count">{{ n }}</span>{% endif %}{% endmacro %}
+
+{% macro nav_link(href, label, key, active, count=none) -%}
+<a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}{{ counts_label(count) }}</a>
+{%- endmacro %}
+
+{% macro group(area, active) -%}
+{% set counts = admin_counts or {} %}
+{% if area == 'home' %}
+<div class="admin-nav__group" data-area="home"><h2>Home</h2>
+    {{ nav_link(url_for('admin.dashboard'), 'Overview', 'overview', active) }}
+    {{ nav_link(url_for('admin.visitors'), 'Visitors & clicks', 'visitors', active) }}
+    {{ nav_link(url_for('admin.inquiries'), 'Inquiries', 'inquiries', active, counts.get('inquiries')) }}
+</div>
+{% elif area == 'content' %}
+<div class="admin-nav__group" data-area="content"><h2>Content</h2>
+    {% for kind,label in [('project','Projects'),('post','Blog'),('tool','Tools'),('guide','Guides')] %}{{ nav_link(url_for('admin.manage_collection',kind=kind), label, kind, active, counts.get(kind)) }}{% endfor %}
+    {{ nav_link(url_for('media.library'), 'Images', 'images', active) }}
+</div>
+{% elif area == 'website' %}
+<div class="admin-nav__group" data-area="website"><h2>Website</h2>
+    {{ nav_link(url_for('page_admin.edit',key='homepage'), 'Homepage text', 'homepage_text', active) }}
+    {{ nav_link(url_for('publishing.homepage'), 'Homepage selections', 'homepage', active) }}
+    {{ nav_link(url_for('page_admin.edit',key='branding'), 'Branding & navigation', 'branding', active) }}
+    {{ nav_link(url_for('page_admin.edit',key='contact'), 'Contact details & profiles', 'contact', active) }}
+    {{ nav_link(url_for('page_admin.edit',key='about'), 'About page', 'about', active) }}
+</div>
+{% elif area == 'advanced' %}
+<div class="admin-nav__group" data-area="advanced"><h2>Advanced</h2>
+    {{ nav_link(url_for('admin.identity_review'), 'Logo concepts', 'identity', active) }}
+    {{ nav_link(url_for('admin.design_reference'), 'Design reference', 'design', active) }}
+    {{ nav_link(url_for('admin.publishing_workbench'), 'Interaction prototype', 'prototype', active) }}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# The section panel: only the current area's pages. #}
+{% macro panel(active) -%}
+<nav class="admin-nav" aria-label="Website manager">{{ group(area_of(active), active) }}</nav>
+{%- endmacro %}
+
+{# Phone drawer and no-script fallback: every area at once. #}
 {% macro navigation(active) -%}
-<nav class="admin-nav" aria-label="Website manager">
-    <a href="{{ url_for('admin.dashboard') }}" data-admin-section="overview"{% if active == 'overview' %} aria-current="page"{% endif %}>Overview</a>
-    <div class="admin-nav__group"><h2>Content</h2>
-        {% for kind,label in [('project','Projects'),('post','Blog'),('tool','Tools'),('guide','Guides')] %}<a href="{{ url_for('admin.manage_collection',kind=kind) }}" data-admin-section="{{ kind }}"{% if active == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-        <a href="{{ url_for('media.library') }}"{% if active == 'images' %} aria-current="page"{% endif %}>Images</a>
-    </div>
-    <div class="admin-nav__group"><h2>Website</h2>
-        <a href="{{ url_for('publishing.homepage') }}"{% if active == 'homepage' %} aria-current="page"{% endif %}>Homepage</a>
-        <a href="{{ url_for('page_admin.edit',key='branding') }}"{% if active == 'branding' %} aria-current="page"{% endif %}>Branding &amp; navigation</a>
-        <a href="{{ url_for('page_admin.edit',key='contact') }}"{% if active == 'contact' %} aria-current="page"{% endif %}>Contact details</a>
-    </div>
-    <a href="{{ url_for('admin.inquiries') }}" data-admin-section="inquiries"{% if active == 'inquiries' %} aria-current="page"{% endif %}>Inquiries</a>
-    <details class="admin-nav__advanced"{% if active in ('design','prototype','identity') %} open{% endif %}><summary>Advanced</summary>
-        <a href="{{ url_for('admin.identity_review') }}"{% if active == 'identity' %} aria-current="page"{% endif %}>Logo concepts</a>
-        <a href="{{ url_for('admin.design_reference') }}"{% if active == 'design' %} aria-current="page"{% endif %}>Design reference</a>
-        <a href="{{ url_for('admin.publishing_workbench') }}"{% if active == 'prototype' %} aria-current="page"{% endif %}>Interaction prototype</a>
-    </details>
+<nav class="admin-nav admin-nav--full" aria-label="Website manager">
+    {% for area in ('home','content','website','advanced') %}{{ group(area, active) }}{% endfor %}
 </nav>
 {%- endmacro %}
-{% macro sign_out() -%}
-<form method="post" action="{{ url_for('admin.sign_out') }}" class="admin-sign-out"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>
+
+{# The icon rail: one link per area. Areas use aria-current="true", pages use "page". #}
+{% macro rail(active) -%}
+{% set current = area_of(active) %}
+<nav class="admin-rail" aria-label="Areas">
+    <a class="admin-rail__brand" href="{{ url_for('admin.dashboard') }}" aria-label="Website manager home">{% include "identity.html" %}</a>
+    {% for key,(label,glyph,endpoint,args) in AREAS.items() %}
+    <a class="admin-rail__item" href="{{ url_for(endpoint, **args) }}"{% if current == key and active != 'inquiries' %} aria-current="true"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
+    {% if key == 'home' %}{% set waiting = (admin_counts or {}).get('inquiries_recent') or 0 %}
+    <a class="admin-rail__item" href="{{ url_for('admin.inquiries') }}"{% if active == 'inquiries' %} aria-current="true"{% endif %}>{{ icon('mail') }}<span>Inquiries</span>{% if waiting %}<b class="admin-rail__badge">{{ waiting if waiting < 100 else '99+' }}<span class="sr-only"> in the last 7 days</span></b>{% endif %}</a>
+    {% endif %}
+    {% endfor %}
+    <a class="admin-rail__item" href="{{ url_for('admin.identity_review') }}"{% if current == 'advanced' %} aria-current="true"{% endif %}>{{ icon('more') }}<span>More</span></a>
+    <span class="admin-rail__spacer"></span>
+    <a class="admin-rail__item" href="/" target="_blank" rel="noopener">{{ icon('external') }}<span>Site</span></a>
+    {{ sign_out(compact=true) }}
+</nav>
+{%- endmacro %}
+
+{% macro sign_out(compact=false) -%}
+<form method="post" action="{{ url_for('admin.sign_out') }}" class="admin-sign-out{% if compact %} admin-rail__signout{% endif %}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="{{ 'admin-rail__item' if compact }}">{% if compact %}{{ icon('signout') }}<span>Sign out</span>{% else %}Sign out{% endif %}</button></form>
 {%- endmacro %}

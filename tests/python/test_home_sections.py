@@ -332,8 +332,8 @@ def test_homepage_tools_are_published_only_ordered_and_independent_from_catalog(
     form.update({"tool.0": second, "tool.1": first})
     assert owner.post("/admin/homepage", data=form).status_code == 302
     text = owner.get("/").get_data(as_text=True)
-    assert '<section id="tools"' in text
-    assert ">Tools</h2>" in text
+    assert '<section id="resources"' in text
+    assert ">Tools</h3>" in text
     assert text.index(second_path) < text.index(first_path)
     assert "Private tool" not in text
     assert 'rel="noopener noreferrer"' in text
@@ -351,4 +351,6 @@ def test_homepage_tools_are_published_only_ordered_and_independent_from_catalog(
     form.update({"tool.0": first, "tool.1": first})
     assert owner.post("/admin/homepage", data=form).status_code == 422
     assert owner.post("/admin/homepage", data=homepage_form(owner)).status_code == 302
-    assert '<section id="tools"' not in owner.get("/").get_data(as_text=True)
+    # With no picks, the section still shows: empty positions fill from the collection.
+    text = owner.get("/").get_data(as_text=True)
+    assert '<section id="resources"' in text and text.count('data-tool="') == 3

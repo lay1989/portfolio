@@ -296,7 +296,6 @@ html[data-admin-workspace] { scroll-behavior:auto;scroll-padding-top:var(--layou
 .ui-button { min-height:var(--layout-controlTarget);text-align:center; }
 #navbar .theme-toggle-btn,#mobile-menu-btn { min-width:var(--layout-controlTarget);min-height:var(--layout-controlTarget); }
 .nav-links-desktop > a { display:inline-flex;align-items:center;min-height:var(--layout-controlTarget); }
-.nav-links-desktop > a[aria-current=page] { text-decoration:underline;text-decoration-thickness:var(--layout-rule);text-underline-offset:var(--type-body-size); }
 .journal-entry__copy > .content-link { display:inline-flex;align-items:center;min-height:var(--layout-controlTarget); }
 nav[aria-label=Breadcrumb] ol { flex-wrap:wrap;gap:calc(var(--type-body-size) / 2) var(--type-body-size); }
 nav[aria-label=Breadcrumb] li { min-width:0;overflow-wrap:anywhere; }

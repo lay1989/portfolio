@@ -21,8 +21,14 @@ class Config:
     MEDIA_QUALITY = 84
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
-    WTF_CSRF_TIME_LIMIT = 7200
+    # Sliding window: every admin request pushes the expiry forward, so the owner
+    # is only signed out after this many days without visiting the admin.
+    PERMANENT_SESSION_LIFETIME = timedelta(
+        days=int(os.getenv("SESSION_LIFETIME_DAYS", "14"))
+    )
+    # CSRF tokens live as long as the signed-in session instead of a separate
+    # 2-hour clock, so a form left open for a while can still be saved.
+    WTF_CSRF_TIME_LIMIT = None
     SESSION_COOKIE_NAME = "portfolio_owner"
     SESSION_COOKIE_SECURE = ENVIRONMENT == "production"
     TRUSTED_HOSTS = tuple(
@@ -42,7 +48,18 @@ class Config:
     INQUIRY_EMAIL_TO = os.getenv("INQUIRY_EMAIL_TO", "")
     CONTACT_IP_LIMIT = 5
     CONTACT_GLOBAL_LIMIT = 100
+    # Spam filing for the contact form: own-domain senders, instant submissions, adverts.
+    CONTACT_SPAM_FILTER = True
+    CONTACT_MIN_SECONDS = 3
+    # Suspected spam is saved, but only this many per hour, and kept 30 days.
+    CONTACT_SPAM_LIMIT = 20
+    CONTACT_SPAM_RETENTION_DAYS = 30
+    # Proof of work: the browser solves a small SHA-256 puzzle before sending.
+    CONTACT_POW = True
+    CONTACT_POW_MAX_NUMBER = 50000
     TRUST_LOCAL_PROXY = os.getenv("TRUST_LOCAL_PROXY", "false").lower() == "true"
+    # Visitor counts are grouped into days in this time zone.
+    ANALYTICS_TIMEZONE = os.getenv("ANALYTICS_TIMEZONE", "Asia/Kolkata")
     SEARCH_INDEXING_ENABLED = (
         os.getenv("SEARCH_INDEXING_ENABLED", "true").lower() == "true"
     )

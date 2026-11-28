@@ -3,16 +3,23 @@
 {% block content %}
 <div class="admin-page-heading"><div><h1 class="site-heading type-title">Inquiries</h1><p class="ui-muted">Requests submitted through your website are saved here, newest first.</p></div></div>
 {% if email_enabled %}<p class="ui-muted text-sm">Email notifications are enabled. Queued messages wait for the next delivery run. Mail-server acceptance does not confirm inbox delivery.</p>{% endif %}
-<p class="ui-muted text-sm">{{ pagination.total }} saved {{ 'message' if pagination.total == 1 else 'messages' }}{% if pagination.total %} · Showing {{ pagination.first }}–{{ pagination.last }}{% endif %}</p>
+<nav class="admin-subnav" aria-label="Inquiry folders">
+    <a href="{{ url_for('admin.inquiries') }}"{% if folder == 'inbox' %} aria-current="page"{% endif %}>Inbox ({{ inbox_count }})</a>
+    <a href="{{ url_for('admin.inquiries', folder='spam') }}"{% if folder == 'spam' %} aria-current="page"{% endif %}>Spam ({{ spam_count }})</a>
+</nav>
+{% if folder == 'spam' %}<p class="ui-muted text-sm">Messages that look automated are kept here instead of the inbox and are never emailed to you. If a real message ended up here, move it to the inbox. Spam is deleted automatically after 30 days.</p>{% endif %}
+<p class="ui-muted text-sm">{{ pagination.total }} {{ 'message' if pagination.total == 1 else 'messages' }}{% if pagination.total %} · Showing {{ pagination.first }}–{{ pagination.last }}{% endif %}</p>
 <div class="ui-stack admin-inquiries">
-{% for inquiry in pagination.items %}<article class="ui-panel ui-stack" data-inquiry="{{ inquiry.id }}">
+{% for inquiry in pagination.items %}<article class="ui-panel ui-stack" id="inquiry-{{ inquiry.id }}" data-inquiry="{{ inquiry.id }}">
     <header class="ui-row justify-between"><div><h2 class="site-heading text-xl">{{ inquiry.name }}</h2><p class="ui-muted">{{ inquiry.email }}</p></div><time class="ui-muted text-sm" datetime="{{ inquiry.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ inquiry.created_at.strftime('%d %b %Y at %H:%M UTC') }}</time></header>
     <p class="whitespace-pre-wrap">{{ inquiry.message }}</p>
+    {% if inquiry.spam_reason %}<p class="ui-muted text-sm">Why it is in spam: {{ inquiry.spam_reason }}</p>{% endif %}
+    <form method="post" action="{{ url_for('admin.file_inquiry', inquiry_id=inquiry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if inquiry.spam_reason %}<button class="ui-button" data-variant="secondary" name="action" value="inbox">Not spam, move to inbox</button>{% else %}<button class="ui-button" data-variant="secondary" name="action" value="spam">Mark as spam</button>{% endif %}</form>
     {% if email_enabled %}<p class="ui-muted text-sm">#{{ inquiry.id }} · {{ notification_labels.get(inquiry.notification_state, 'Email status unavailable') }}</p>
     {% set delivery = deliveries.get(inquiry.id) %}
     {% if delivery %}<p class="ui-muted text-sm">{{ delivery.attempts }} delivery {{ 'attempt' if delivery.attempts == 1 else 'attempts' }}{% if delivery.state == 'retry' %} · Next attempt after {{ delivery.next_attempt_at.strftime('%d %b %Y at %H:%M UTC') }}{% endif %}{% if delivery.error_code %} · {{ delivery_errors.get(delivery.error_code, 'The notification needs review.') }}{% endif %}</p>{% endif %}
     {% endif %}
-</article>{% else %}<div class="ui-panel ui-stack"><h2 class="site-heading text-xl">No inquiries yet.</h2><p class="ui-muted">When someone sends your contact form, their message will appear here.</p></div>{% endfor %}
+</article>{% else %}<div class="ui-panel ui-stack">{% if folder == 'spam' %}<h2 class="site-heading text-xl">No spam.</h2><p class="ui-muted">Messages that look automated will be kept here.</p>{% else %}<h2 class="site-heading text-xl">No inquiries yet.</h2><p class="ui-muted">When someone sends your contact form, their message will appear here.</p>{% endif %}</div>{% endfor %}
 </div>
 {% include 'components/pagination.html' %}
 {% endblock %}

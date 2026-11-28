@@ -18,6 +18,9 @@ def app(tmp_path):
             "LOCAL_OWNER_SETUP": True,
             "MEDIA_ROOT": str(tmp_path / "media"),
             "INQUIRY_EMAIL_ENABLED": False,
+            # Spam filing has its own tests; elsewhere a quick test post is not spam.
+            "CONTACT_SPAM_FILTER": False,
+            "CONTACT_POW": False,
         }
     )
     with application.app_context():

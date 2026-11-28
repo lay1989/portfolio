@@ -1,3 +1,5 @@
+import re
+
 """Production response policy and proxy/startup checks with disposable data."""
 
 from copy import deepcopy
@@ -121,10 +123,16 @@ def test_asset_that_renews_a_permanent_cookie_never_enters_a_shared_cache(produc
 
 def test_dashboard_only_contact_persists_without_mail_or_redirect(production):
     client = production.test_client()
+    production.config["CONTACT_MIN_SECONDS"] = 0  # spam filing is on, as in production
+    production.config["CONTACT_POW"] = False  # the puzzle has its own tests
+    home = client.get("/")
     response = client.post(
         "/contact",
         data={
-            "csrf_token": token(client.get("/")),
+            "csrf_token": token(home),
+            "form-started": re.search(
+                r'name="form-started" value="([^"]+)"', home.get_data(as_text=True)
+            ).group(1),
             "name": "Isolated visitor",
             "email": "visitor@example.test",
             "message": "A website request.",

@@ -173,6 +173,24 @@
 {% endif %}
 {%- endmacro %}
 
+{% macro entry_related(items, heading, label) -%}
+{% if items %}
+<aside class="entry-related" aria-labelledby="entry-related-title">
+    <h2 id="entry-related-title" class="entry-related__heading">{{ heading }}</h2>
+    <ul class="entry-related__list">
+        {% for item in items %}{% set data=item.published %}
+        <li><a class="entry-related__link" href="{{ item.path }}">
+            <span class="entry-related__meta">{{ data.category }}</span>
+            <span class="entry-related__title">{{ data.title }}</span>
+            <span class="entry-related__summary">{{ data.summary }}</span>
+        </a></li>
+        {% endfor %}
+    </ul>
+    {% if label %}<a class="line-link" href="{{ BASE_PATH }}blog.html">{{ label }}</a>{% endif %}
+</aside>
+{% endif %}
+{%- endmacro %}
+
 {% macro site_cta(heading, body) -%}
 <aside class="site-cta" aria-label="Start a project">
     <div class="site-cta__art" data-draw>{% include 'drawings/plane.svg' %}<span class="thread-end" data-thread-end></span></div>

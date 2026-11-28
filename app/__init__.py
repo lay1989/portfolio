@@ -100,6 +100,7 @@ def create_app(test_config=None):
     login.login_view = "admin.sign_in"
     from . import models
     from .admin import admin
+    from .analytics import analytics
     from .media import asset_option, media
     from .page_admin import page_admin
     from .public import public
@@ -115,6 +116,7 @@ def create_app(test_config=None):
     app.register_blueprint(media)
     app.register_blueprint(publishing)
     app.register_blueprint(page_admin)
+    app.register_blueprint(analytics)
     app.jinja_env.globals.update(
         placement_info=placement_info,
         entry_fields=ENTRY_FIELDS,
@@ -176,17 +178,24 @@ def create_app(test_config=None):
             page={
                 "title": "File too large | Lay Shah",
                 "description": "The submitted file is too large.",
+                "noindex": True,
             },
             message="This file is too large. Images must be smaller than 8 MB.",
         ), 413
 
     @app.errorhandler(404)
     def missing(_):
+        from .public import legacy_redirect
+
+        moved = legacy_redirect()
+        if moved:
+            return moved
         return render_template(
             "public/error.html",
             page={
                 "title": "Page not found | Lay Shah",
                 "description": "This page could not be found.",
+                "noindex": True,
             },
             message="This page could not be found.",
         ), 404

@@ -4,7 +4,8 @@
 {% set data=entry.published %}
 <article class="work-card{{ ' work-card--lead' if loop.first else '' }}" data-project="{{ entry.id }}"{% if loop.first %} data-featured-project="{{ entry.id }}"{% endif %} data-draw>
     {% set picture=collection_image(data,'project',eager=false) %}
-    {% if picture|trim %}<a class="home-work-image" href="{{ entry.path }}" aria-label="View {{ data.title }} case study">{{ picture }}</a>{% endif %}
+    {% set live_host=(data.get('liveUrl') or '').split('//')[-1].split('/')[0] if (data.get('liveUrl') or '').startswith('http') else '' %}
+    {% if picture|trim %}<a class="home-work-image{{ ' home-work-image--framed' if live_host else '' }}" href="{{ entry.path }}" aria-label="View {{ data.title }} case study">{% if live_host %}<span class="home-work-image__bar" aria-hidden="true"><span class="home-work-image__dots"></span><span class="home-work-image__url">{{ live_host|replace('www.','') }}</span></span>{% endif %}{{ picture }}</a>{% endif %}
     <div class="work-card__copy">
         <span class="work-card__glyph" aria-hidden="true">{% include 'drawings/' ~ project_glyph(entry.slug) ~ '.svg' %}</span>
         <p class="meta work-card__meta"><span>{{ data.category }}</span>{% if data.get('year') %}<span>{{ data.year }}</span>{% endif %}</p>

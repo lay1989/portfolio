@@ -6,6 +6,7 @@ import { initContactForm, initToolsFilter } from './src/components.js';
 import { initMotion } from './src/motion/index.js';
 import { initReadingStatements } from './src/reading-statement.js';
 import { initLine } from './src/line.js';
+import { initAccordions } from './src/accordion.js';
 
 const isHomePage = window.location.pathname === '/' || window.location.pathname.endsWith('/index.html') || window.location.pathname === '';
 
@@ -20,6 +21,7 @@ function initializeApp() {
     // The about statement reads into focus; it reverts if motion is turned off while browsing.
     initMotion(() => { initReadingStatements(); });
     initLine();
+    initAccordions();
     initContactForm();
     initContactTracking();
     initToolsFilter();

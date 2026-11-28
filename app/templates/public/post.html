@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'components/ui.html' import image, media_image, media_gallery, entry_next, site_cta with context %}
+{% from 'components/ui.html' import image, media_image, media_gallery, entry_next, entry_related, site_cta with context %}
 {% from 'blocks/render.html' import render_blocks with context %}
 {% block content %}
 <main id="main-content" tabindex="-1" class="entry entry--post">
@@ -48,6 +48,8 @@
                 </div>
             </div>
         </article>
+
+        {{ entry_related(related, 'Keep reading', 'All articles') }}
 
         {{ entry_next(next_entry, 'Next article') }}
 

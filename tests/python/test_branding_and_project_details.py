@@ -54,7 +54,7 @@ def project_form(owner, app, rows=None, feedback=None, **values):
 def primary_links(response, mobile=False):
     text = response.get_data(as_text=True)
     start = text.index('id="mobile-menu"' if mobile else "nav-links-desktop")
-    end = text.index("</div>" if mobile else "<button", start)
+    end = text.index("site-menu__contact" if mobile else "theme-toggle-btn", start)
     return re.findall(r'<a href="([^"]+)"[^>]*>(.*?)</a>', text[start:end], re.DOTALL)
 
 
@@ -240,7 +240,10 @@ def test_branding_preview_draft_publish_history_restore_and_navigation(owner, ap
     assert "A NEW LABEL" in preview and "An intentional footer." in preview
     assert 'name="author" content="Owner Preview"' in preview
     assert primary_links(response)[0] == ("/tools.html", "Tools")
-    assert primary_links(response, True)[0] == ("/tools.html", "Tools")
+    # The phone menu lists Blog, Tools and Guides as their own group, in the chosen order.
+    mobile = primary_links(response, True)
+    resources = [link for link in mobile if link[0] in ("/blog.html", "/tools.html", "/guides.html")]
+    assert resources[0] == ("/tools.html", "Tools")
     assert "/index.html#about" not in [href for href, _ in primary_links(response)]
     assert "Selected work" in preview
     assert "noindex, nofollow" in response.headers["X-Robots-Tag"]

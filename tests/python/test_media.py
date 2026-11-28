@@ -422,3 +422,71 @@ def test_gallery_controls_without_javascript_keep_changes_unsaved(owner, app):
     assert 'name="gallery.image_id"' in response.get_data(as_text=True)
     with app.app_context():
         assert "gallery_media" not in db.session.get(Entry, identity).draft
+
+
+def delete_asset(owner, asset_id, confirm=True):
+    path = f"/admin/media/{asset_id}"
+    data = {"csrf_token": token(owner.get(path)), "action": "delete"}
+    if confirm:
+        data["confirm"] = "1"
+    return owner.post(path, data=data)
+
+
+def test_images_only_old_versions_use_can_be_deleted_permanently(owner, app):
+    old_id = upload(owner).json["asset"]["id"]
+    path, identity, fields = entry_form(owner, app, old_id, action="publish")
+    assert owner.post(path, data=fields).status_code == 302
+    page = owner.get(f"/admin/media/{old_id}").get_data(as_text=True)
+    assert "Delete image" not in page
+    assert delete_asset(owner, old_id).status_code == 302
+    with app.app_context():
+        assert db.session.get(MediaAsset, old_id)
+
+    new_id = upload(owner, image_bytes(size=(300, 300))).json["asset"]["id"]
+    path, identity, fields = entry_form(owner, app, new_id, action="publish")
+    assert owner.post(path, data=fields).status_code == 302
+    page = owner.get(f"/admin/media/{old_id}").get_data(as_text=True)
+    assert "Delete image" in page and "Older saved versions" in page
+    assert delete_asset(owner, old_id, confirm=False).status_code == 302
+    with app.app_context():
+        assert db.session.get(MediaAsset, old_id)
+        revisions = db.session.scalar(
+            db.select(db.func.count(Revision.id)).where(Revision.entry_id == identity)
+        )
+    folder = Path(app.config["MEDIA_ROOT"]) / old_id
+    assert folder.is_dir()
+
+    response = delete_asset(owner, old_id)
+    assert response.status_code == 302 and response.headers["Location"].endswith(
+        "/admin/media"
+    )
+    with app.app_context():
+        assert db.session.get(MediaAsset, old_id) is None
+        assert not db.session.scalar(
+            db.select(MediaReference.id).where(MediaReference.asset_id == old_id)
+        )
+        assert (
+            db.session.scalar(
+                db.select(db.func.count(Revision.id)).where(
+                    Revision.entry_id == identity
+                )
+            )
+            == revisions
+        )
+    assert not folder.exists()
+    assert owner.get(f"/admin/media/{old_id}").status_code == 404
+    assert owner.get(path).status_code == 200
+    assert app.test_client().get("/projects/ash-clipping.html").status_code == 200
+
+
+def test_unused_images_can_be_deleted_and_deletion_needs_the_owner(owner, app, client):
+    asset_id = upload(owner).json["asset"]["id"]
+    anonymous = client.post(
+        f"/admin/media/{asset_id}", data={"action": "delete", "confirm": "1"}
+    )
+    assert anonymous.status_code in (302, 400, 401, 403)
+    with app.app_context():
+        assert db.session.get(MediaAsset, asset_id)
+    assert delete_asset(owner, asset_id).status_code == 302
+    with app.app_context():
+        assert db.session.get(MediaAsset, asset_id) is None

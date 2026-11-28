@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import site_cta with context %}
+{#- About: who Lay is, how he works, the questions people ask, and where else to look.
+    The line runs from the end of the opening scene past each section to the paper plane. -#}
+{% block content %}
+<main class="bg-background about" id="main-content" tabindex="-1" data-thread-page data-thread-stops=".about-section .about-heading">
+    {% include 'components/page-preview-notice.html' %}
+
+    <header class="page-hero about-hero" data-enter>
+        <div class="page-hero__body about-hero__body">
+            <h1 class="site-heading type-title">{{ about.heading }}</h1>
+            <p class="about-hero__intro">{{ about.intro }}</p>
+            {% if availability %}<p class="availability"><span class="availability__dot" aria-hidden="true"></span>{{ availability }}</p>{% endif %}
+        </div>
+        <div class="page-hero__art about-hero__art" data-draw>{% include 'drawings/garden.svg' %}<span class="thread-start" data-thread-start></span></div>
+    </header>
+
+    {% if paragraphs %}
+    <section class="about-section about-approach" aria-labelledby="about-approach-title">
+        <div class="about-shell about-approach__grid">
+            <div class="about-approach__lead">
+                <h2 id="about-approach-title" class="about-heading">How I work</h2>
+                {% if question %}
+                <figure class="about-quote">
+                    <blockquote>{{ question }}</blockquote>
+                    {% if question_label %}<figcaption>{{ question_label }}</figcaption>{% endif %}
+                </figure>
+                {% endif %}
+            </div>
+            <div class="about-body">
+                {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if faqs %}
+    <section class="about-section about-faq" aria-labelledby="about-faq-title">
+        <div class="about-shell about-faq__grid">
+            <div class="about-faq__lead">
+                <h2 id="about-faq-title" class="about-heading">{{ about.get('faq_heading') or 'Questions people ask before we start' }}</h2>
+                <p class="about-faq__note">Still wondering about something? <a class="line-link" href="{{ BASE_PATH }}index.html#contact">Ask me directly.</a></p>
+            </div>
+            <div class="about-faq__list" data-accordion>
+                {% for item in faqs %}
+                <details class="about-faq__item"{% if loop.first %} open{% endif %}>
+                    <summary><span>{{ item.question }}</span><svg class="about-faq__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></summary>
+                    <div class="about-faq__answer"><p>{{ item.answer }}</p></div>
+                </details>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="about-section about-library" aria-labelledby="about-library-title">
+        <div class="about-shell">
+            <div class="about-section__head">
+                <h2 id="about-library-title" class="about-heading">Also on this site</h2>
+            </div>
+            <ul class="about-library__list" role="list">
+                {% for item in library if item.count %}
+                <li>
+                    <a class="about-library__item" href="{{ item.href }}">
+                        <span class="about-library__art" data-draw>{% include 'drawings/' ~ item.drawing ~ '.svg' %}</span>
+                        <span class="about-library__count">{{ item.count }}</span>
+                        <span class="about-library__label">{{ item.label }}</span>
+                        <span class="about-library__note">{{ item.note }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if profile_links %}
+            <div class="about-elsewhere">
+                <p id="about-elsewhere-label" class="about-elsewhere__label">Find me elsewhere</p>
+                <ul class="about-elsewhere__list" role="list" aria-labelledby="about-elsewhere-label">
+                    {% for profile in profile_links %}<li><a class="about-elsewhere__link" href="{{ profile.url }}" rel="me noopener" target="_blank"><span>{{ profile.label }}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="page-shell">{{ site_cta('Have a project in mind?', 'Send a few lines about what you need. You will hear back from me, not an account manager.') }}</div>
+</main>
+{% endblock %}

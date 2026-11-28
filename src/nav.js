@@ -46,7 +46,9 @@ export function highlightActivePage(navbar) {
         const target = new URL(href, window.location.href);
         const exact = target.pathname === path && !target.hash;
         const collection = (target.pathname.endsWith('/blog.html') && path.split('/').pop().startsWith('blog-')) ||
-            (target.pathname.endsWith('/projects.html') && path.includes('/projects/'));
+            (target.pathname.endsWith('/projects.html') && path.includes('/projects/')) ||
+            (target.pathname.endsWith('/tools.html') && path.includes('/tools/')) ||
+            (target.pathname.endsWith('/guides.html') && path.includes('/guides/'));
         link.removeAttribute('aria-current');
         if (exact || collection) {
             link.setAttribute('aria-current', exact ? 'page' : 'location');
@@ -159,4 +161,38 @@ export function initNav(isHomePage, throttle) {
 
     // Initial check
     handleScroll();
+    initNavGroups();
+}
+
+/**
+ * Menus in the top bar (Resources): a button that shows a short list of links.
+ * Opens on click or keyboard, and on hover where a mouse is used (see the CSS);
+ * Escape, a click elsewhere or moving focus away closes it.
+ */
+function initNavGroups() {
+    for (const group of document.querySelectorAll('[data-nav-group]')) {
+        if (group.dataset.ready) continue;
+        group.dataset.ready = 'true';
+        const button = group.querySelector('button');
+        const links = [...group.querySelectorAll('a')];
+        const setOpen = open => {
+            group.toggleAttribute('data-open', open);
+            button.setAttribute('aria-expanded', String(open));
+        };
+        // Show the menu as current when one of its pages is open.
+        if (links.some(link => link.hasAttribute('aria-current'))) button.setAttribute('data-active', '');
+        button.addEventListener('click', () => setOpen(!group.hasAttribute('data-open')));
+        button.addEventListener('keydown', event => {
+            if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); links[0]?.focus(); }
+        });
+        group.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && group.hasAttribute('data-open')) { setOpen(false); button.focus(); }
+            const index = links.indexOf(document.activeElement);
+            if (index < 0) return;
+            if (event.key === 'ArrowDown') { event.preventDefault(); links[(index + 1) % links.length].focus(); }
+            if (event.key === 'ArrowUp') { event.preventDefault(); links[(index - 1 + links.length) % links.length].focus(); }
+        });
+        group.addEventListener('focusout', event => { if (!group.contains(event.relatedTarget)) setOpen(false); });
+        document.addEventListener('click', event => { if (!group.contains(event.target)) setOpen(false); });
+    }
 }

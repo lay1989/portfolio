@@ -1,13 +1,45 @@
 {% extends 'admin/base.html' %}
 {% from 'admin/workspace-ui.html' import collection_tabs, publication_status %}
-{% block title %}Manage {{ {'project':'projects','post':'articles','tool':'Tools','guide':'guides'}[kind] }}{% endblock %}
+{% from 'admin/icons.html' import icon %}
+{% set plural={'project':'Projects','post':'Blog','tool':'Tools','guide':'Guides'}[kind] %}
+{% block title %}{{ plural }}{% endblock %}
 {% block content %}
-<a class="text-accent underline" href="/admin/">Back to website manager</a>
-<div class="ui-row justify-between"><h1 class="site-heading type-title">{{ {'project':'Projects','post':'Blog','tool':'Tools','guide':'Guides'}[kind] }}</h1>{% if kind != 'tool' %}<a class="ui-button" href="{{ url_for('admin.new_entry',kind=kind) }}">{{ 'Add project' if kind == 'project' else 'Add a guide' if kind == 'guide' else 'Write an article' }}</a>{% else %}<form method="post" action="{{ url_for('admin.new_tool') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ui-button">Add a Tool</button></form>{% endif %}</div>
+<header class="admin-heading">
+    <div>
+        <h1 class="site-heading type-title">{{ plural }}</h1>
+        <p class="ui-muted">Drafts and published entries, in the order they appear on the website.</p>
+    </div>
+    {% if kind != 'tool' %}<a class="ui-button" href="{{ url_for('admin.new_entry',kind=kind) }}">{{ icon('plus') }}{{ 'Add project' if kind == 'project' else 'Add a guide' if kind == 'guide' else 'Write an article' }}</a>
+    {% else %}<form method="post" action="{{ url_for('admin.new_tool') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ui-button">{{ icon('plus') }}Add a Tool</button></form>{% endif %}
+</header>
 {{ collection_tabs(kind,'entries') }}
-<p class="ui-muted">Search your drafts and published work. Position refers to the full collection, including drafts. Moving an entry leaves its date and homepage placement unchanged.</p>
 {% include 'components/collection-controls.html' %}
-{% for entry in pagination.items %}<article class="ui-panel ui-stack"><div class="ui-row justify-between"><div><h2 class="site-heading text-xl mb-2"><a class="underline" href="{{ url_for('admin.edit_entry',entry_id=entry.id) }}">{{ entry.draft.title }}</a></h2><p class="ui-muted text-sm">{{ publication_status(entry) }} · Position {{ entry_ranks[entry.id] }}</p></div><a class="text-accent underline" href="{{ url_for('admin.preview',entry_id=entry.id) }}" target="_blank" rel="noopener">Preview</a></div>
-<details class="admin-entry-order"><summary>Change position</summary><form method="post" action="{{ url_for('admin.place_entry',entry_id=entry.id) }}" class="ui-row"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ entry.version }}"><input type="hidden" name="snapshot" value="{{ order_snapshot }}"><label>Position in full collection <input class="ui-input" type="number" name="position" min="1" max="{{ total_entries }}" value="{{ entry_ranks[entry.id] }}" required aria-label="Position of {{ entry.draft.title }} in full collection"></label><button class="ui-button" data-variant="secondary">Move to position</button></form></details></article>{% else %}<p class="ui-muted">No entries match these filters.</p>{% endfor %}
+{% if pagination.items %}
+<div class="admin-card">
+<div class="admin-table-wrap"><table class="admin-table admin-table--entries">
+    <thead><tr><th scope="col" class="is-num">#</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col" class="is-num">Views · 30d</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {% for entry in pagination.items %}
+    <tr>
+        <td class="is-num ui-muted">{{ entry_ranks[entry.id] }}</td>
+        <th scope="row"><a class="admin-entry-link" href="{{ url_for('admin.edit_entry',entry_id=entry.id) }}">{{ entry.draft.title }}</a>{% if entry.draft.category %}<span class="admin-table__sub">{{ entry.draft.category }}</span>{% endif %}</th>
+        <td>{{ publication_status(entry) }}</td>
+        <td class="is-num">{{ entry_views.get(entry.path, 0) if entry.published is not none else '–' }}</td>
+        <td class="admin-table__actions">
+            <a href="{{ url_for('admin.preview',entry_id=entry.id) }}" target="_blank" rel="noopener">Preview</a>
+            <details class="admin-entry-order"><summary>Move</summary>
+                <form method="post" action="{{ url_for('admin.place_entry',entry_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ entry.version }}"><input type="hidden" name="snapshot" value="{{ order_snapshot }}">
+                    <label>Position <input class="ui-input" type="number" name="position" min="1" max="{{ total_entries }}" value="{{ entry_ranks[entry.id] }}" required aria-label="Position of {{ entry.draft.title }} in full collection"></label>
+                    <button class="ui-button" data-variant="secondary">Move</button>
+                    <p class="ui-muted">Position counts drafts too. Dates and homepage picks stay the same.</p>
+                </form>
+            </details>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+</div>
+{% else %}<p class="admin-card admin-card__empty">No entries match these filters.</p>{% endif %}
 {% include 'components/pagination.html' %}
 {% endblock %}

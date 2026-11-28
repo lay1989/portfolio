@@ -17,6 +17,11 @@ add('hero.summary','Opening','Introduction','#hero .hero-sub',{multiline:true,li
 add('hero.primary','Opening','Main button','#hero .hero-ctas a',{index:0,target:'direct',hint:'Goes to the contact form.'});
 add('hero.secondary','Opening','Second link','#hero .hero-secondary',{target:'direct',hint:'Goes to the Work page.'});
 add('hero.note','Opening','Location and who you work with','#hero .hero-note',{multiline:true,limit:500});
+add('hero.availability','Opening','Availability',null,{limit:140,default:'',optional:true,hint:'One short line shown with a green dot in the opening and above the contact form, for example: Taking on new projects from January. Leave it empty to hide it.'});
+
+// Worked with: client names under the opening; a name that matches a published project title links to its case study.
+add('clients.label','Worked with','Label',null,{limit:60,default:'Built for'});
+add('clients.names','Worked with','Client names',null,{limit:600,multiline:true,optional:true,default:'ASH Clipping, Intent Studio, Capital Tyres, Ghermar & Sons, SwiftBuild Infratech, Kamaldeep Enterprise',hint:'Separate names with commas. Leave it empty to hide the row.'});
 
 // About
 heading('about.heading','About','#about h2',2);
@@ -64,11 +69,19 @@ heading('posts.heading','Writing','#latest-posts h2');
 add('posts.intro','Writing','Introduction','#latest-posts .home-writing-intro',{multiline:true,limit:1000});
 add('posts.allArticles','Writing','Link to all articles','#latest-posts .home-writing-all',{target:'direct'});
 
-// Tools (shown only when Tools are selected for the homepage)
-add('tools.intro','Tools','Introduction',null,{limit:1000,multiline:true,default:'Software I’ve evaluated, with notes on what each one is good for.'});
-add('tools.allTools','Tools','Link to all Tools',null,{default:'All tools'});
-add('tools.open','Tools','Button that opens a Tool',null,{default:'Open tool'});
-add('tools.about','Tools','Link to a Tool’s notes',null,{default:'About this tool'});
+// Free resources: Guides and Tools side by side (shown when either is published)
+add('resources.title','Free resources','Heading, first line',null,{default:'Free resources'});
+add('resources.accent','Free resources','Heading, second line',null,{default:'to use today.'});
+add('resources.intro','Free resources','Introduction',null,{limit:1000,multiline:true,default:'Checklists you can download and software I’ve tested, free to use.'});
+add('guides.label','Free resources','Guides: heading',null,{default:'Guides'});
+add('guides.intro','Free resources','Guides: one-line description',null,{limit:300,default:'Step-by-step checklists, free to download as PDFs.'});
+add('guides.allGuides','Free resources','Link to all Guides',null,{default:'All guides'});
+add('guides.download','Free resources','Link that downloads a Guide',null,{default:'Download PDF'});
+add('tools.label','Free resources','Tools: heading',null,{default:'Tools'});
+add('tools.intro','Free resources','Tools: one-line description',null,{limit:1000,multiline:true,default:'Software I’ve evaluated, with notes on what each one is good for.'});
+add('tools.allTools','Free resources','Link to all Tools',null,{default:'All tools'});
+add('tools.open','Free resources','Button that opens a Tool',null,{default:'Open tool'});
+add('tools.about','Free resources','Link to a Tool’s notes',null,{default:'About this tool'});
 
 // Contact
 heading('contact.heading','Contact','#contact h2');

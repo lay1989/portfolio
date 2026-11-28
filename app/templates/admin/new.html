@@ -1,4 +1,5 @@
 {% extends 'admin/base.html' %}
+{% block title %}New {{ {'project':'project','post':'article','tool':'Tool','guide':'guide'}.get(kind, 'entry') }}{% endblock %}
 {% block content %}
 <a href="/admin/" class="text-accent">Back to website manager</a>
 <div class="editor-intro"><h1 class="site-heading type-title">{{ 'A new project.' if kind == 'project' else 'A new guide.' if kind == 'guide' else 'A new article.' }}</h1><p class="ui-muted">Start with the essentials. Your draft stays private until you publish it.</p></div>

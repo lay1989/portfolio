@@ -286,6 +286,8 @@ def test_homepage_selection_independent_of_collection_order_and_snapshot_conflic
     fields.update({"project.0": identities[5], "project.1": identities[4]})
     assert owner.post("/admin/homepage", data=fields).status_code == 302
     html = owner.get("/").get_data(as_text=True)
+    # Only the Work section follows the selection; the client row may link any case study.
+    html = html.split('<section id="work"', 1)[1].split("</section>", 1)[0]
     assert html.index(paths[5]) < html.index(paths[4])
     assert paths[0] not in html
     collection = owner.get("/projects.html").get_data(as_text=True)

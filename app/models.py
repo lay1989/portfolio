@@ -111,6 +111,8 @@ class Inquiry(db.Model):
     notification_state = db.Column(
         db.String(24), nullable=False, default="not_configured"
     )
+    # Set when the message is filed as spam: kept for review, never emailed.
+    spam_reason = db.Column(db.String(80))
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=now)
 
 
@@ -213,3 +215,31 @@ class PageMediaReference(db.Model):
         db.Index("page_media_visibility", "asset_id", "recipe", "state"),
         db.Index("page_media_references", "page_key", "state"),
     )
+
+
+class AnalyticsEvent(db.Model):
+    """One cookie-free page view or tracked click. No IP, cookie or full referrer."""
+
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.Integer, nullable=False, index=True)
+    day = db.Column(db.String(10), nullable=False)
+    kind = db.Column(db.String(8), nullable=False)
+    path = db.Column(db.String(300), nullable=False)
+    visitor = db.Column(db.String(16), nullable=False)
+    source = db.Column(db.String(60), nullable=False)
+    device = db.Column(db.String(10), nullable=False)
+    browser = db.Column(db.String(20), nullable=False)
+    label = db.Column(db.String(80), nullable=False, default="")
+    target = db.Column(db.String(200), nullable=False, default="")
+    __table_args__ = (
+        db.CheckConstraint("kind IN ('view','click')", name="analytics_kind"),
+        db.Index("analytics_event_day", "day", "kind"),
+        db.Index("analytics_event_visitor", "day", "visitor"),
+    )
+
+
+class AnalyticsSalt(db.Model):
+    """Today's random salt for visitor codes; older salts are deleted daily."""
+
+    day = db.Column(db.String(10), primary_key=True)
+    salt = db.Column(db.String(64), nullable=False)

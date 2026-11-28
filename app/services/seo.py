@@ -83,13 +83,22 @@ def entry_modified(entry, data, preview=False):
 
 
 def site_entities(branding):
+    from .pages import profile_links, site_values
+
     root = current_app.config["SITE_URL"] + "/"
+    site = site_values()
     person = {
         "@type": "Person",
         "@id": root + "#person",
         "name": branding["ownerName"],
         "url": root,
     }
+    if site.get("jobTitle"):
+        person["jobTitle"] = site["jobTitle"]
+    # Profiles are how search engines tell this Lay Shah apart from others.
+    profiles = [link["url"] for link in profile_links(site)]
+    if profiles:
+        person["sameAs"] = profiles
     website = {
         "@type": "WebSite",
         "@id": root + "#website",
@@ -121,6 +130,21 @@ def home_schema(page, branding, site):
         "mainEntity": {"@id": person["@id"]},
     }
     return {"@context": "https://schema.org", "@graph": [website, person, profile]}
+
+
+def about_schema(page, branding):
+    _, person, website = site_entities(branding)
+    about = {
+        "@type": "ProfilePage",
+        "@id": page["canonical"] + "#webpage",
+        "url": page["canonical"],
+        "name": page["title"],
+        "description": page["description"],
+        "inLanguage": "en",
+        "isPartOf": {"@id": website["@id"]},
+        "mainEntity": {"@id": person["@id"]},
+    }
+    return {"@context": "https://schema.org", "@graph": [website, person, about]}
 
 
 def collection_schema(page, branding, items):
@@ -254,6 +278,8 @@ def sitemap_pages():
     pages = []
     if indexed(published_page("homepage")):
         pages.append(("/", None))
+    if indexed(published_page("about")):
+        pages.append(("/about.html", None))
     for kind, (key, _, path) in COLLECTION_PAGES.items():
         if indexed(published_page(key)):
             count = db.session.scalar(

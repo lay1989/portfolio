@@ -34,7 +34,7 @@ def test_sign_in_has_independent_appearance_without_owner_navigation(client):
         ("/admin/new/project", "/admin/collection/project"),
         ("/admin/media", "/admin/media"),
         ("/admin/homepage", "/admin/homepage"),
-        ("/admin/pages/homepage", "/admin/homepage"),
+        ("/admin/pages/homepage", "/admin/pages/homepage"),
         ("/admin/pages/projects", "/admin/collection/project"),
         ("/admin/pages/branding", "/admin/pages/branding"),
         ("/admin/pages/branding/history", "/admin/pages/branding"),

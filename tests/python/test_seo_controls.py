@@ -100,9 +100,9 @@ def test_collection_preview_publish_recovery_and_stale_tabs(owner, app, key):
         as_text=True
     )
     if key == "tools":
-        assert '<h1 class="site-heading type-title mb-8">Tools</h1>' in owner.get(
-            public_path
-        ).get_data(as_text=True)
+        # Tools now has an editable two-line heading, like Blog.
+        tools_html = owner.get(public_path).get_data(as_text=True)
+        assert "Tools I’ve tested." in tools_html and "And what each one is good for." in tools_html
     assert (
         owner.post(
             f"{path}/history/{first_revision}/restore",

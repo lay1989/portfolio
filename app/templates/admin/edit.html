@@ -5,9 +5,10 @@
 {% from 'admin/project-details.html' import project_details with context %}
 {% from 'admin/media-placement.html' import placement, gallery with context %}
 {% from 'admin/workspace-ui.html' import save_controls, publication_status %}
+{% block title %}{{ data.title or 'Untitled' }}{% endblock %}
 {% block content %}
 <a href="{{ url_for('admin.manage_collection',kind=entry.kind) }}" class="text-accent">Back to {{ {'project':'Projects','post':'Blog','tool':'Tools','guide':'Guides'}[entry.kind] }}</a>
-<div class="editor-intro"><p class="ui-muted">{{ 'Project' if entry.kind == 'project' else 'Article' if entry.kind == 'post' else 'Guide' if entry.kind == 'guide' else 'Tool' }} · {{ publication_status(entry) }}</p><h1 class="site-heading type-title">{{ data.title }}</h1><p class="ui-muted editor-path">{{ entry.path }}</p></div>
+<div class="editor-intro"><h1 class="site-heading type-title">{{ data.title }}</h1><p class="ui-muted editor-meta">{{ publication_status(entry) }}<span>{{ 'Project' if entry.kind == 'project' else 'Article' if entry.kind == 'post' else 'Guide' if entry.kind == 'guide' else 'Tool' }}</span><span class="editor-path">{{ entry.path }}</span></p></div>
 <form method="post" class="ui-stack" data-content-editor{% if entry.kind == 'guide' %} enctype="multipart/form-data"{% endif %} data-unsaved="{{ 'true' if unsaved else 'false' }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ entry.version }}">
     {{ save_controls(unsaved,entry) }}

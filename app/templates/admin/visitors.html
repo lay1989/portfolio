@@ -1,0 +1,62 @@
+{% extends 'admin/base.html' %}
+{% from 'admin/charts.html' import daily, change, ranked %}
+{% block title %}Visitors &amp; clicks{% endblock %}
+{% block content %}
+{% set span = data.range|int %}
+<header class="admin-heading">
+    <div>
+        <h1 class="site-heading type-title">Visitors &amp; clicks</h1>
+        <p class="ui-muted">{{ data.start.strftime('%d %b') }} – {{ data.end.strftime('%d %b %Y') }}. Counted on your own server, without cookies.</p>
+    </div>
+    <nav class="admin-segmented" aria-label="Time range">
+        {% for key in ranges %}<a href="{{ url_for('admin.visitors', range=key) }}"{% if key == data.range %} aria-current="page"{% endif %}>{{ key }} days</a>{% endfor %}
+    </nav>
+</header>
+
+<section class="admin-card" aria-labelledby="totals-title">
+    <h2 id="totals-title" class="sr-only">Totals</h2>
+    <dl class="admin-stats admin-stats--wide">
+        {% set per = (data.totals.views / data.totals.visitors) if data.totals.visitors else 0 %}
+        {% for key,label in [('views','Page views'),('visitors','Visitors'),('clicks','Link clicks'),('inquiries','Inquiries')] %}
+        <div class="admin-stat"><dt>{{ label }}</dt><dd><span class="admin-stat__value">{{ '{:,}'.format(data.totals[key]) }}</span>{{ change(data.change[key], ' vs previous ' ~ span ~ ' days') }}</dd></div>
+        {% endfor %}
+        <div class="admin-stat"><dt>Pages per visitor</dt><dd><span class="admin-stat__value">{{ '%.1f'|format(per) }}</span><span class="admin-change">Per visitor, per day</span></dd></div>
+    </dl>
+    {{ daily(data.series, data.peak, 'Page views and visitors per day', 200) }}
+</section>
+
+<div class="admin-grid-2">
+    <section class="admin-card" aria-labelledby="pages-title">
+        <header class="admin-card__head"><h2 id="pages-title">Most viewed pages</h2><span class="admin-card__note">Views</span></header>
+        {% call(row) ranked(data.pages, empty='No page views in this period yet.') %}<a href="{{ row.name }}" target="_blank" rel="noopener" title="{{ row.name }}">{{ row.title }}</a>{% endcall %}
+    </section>
+    <section class="admin-card" aria-labelledby="sources-title">
+        <header class="admin-card__head"><h2 id="sources-title">Where visitors came from</h2><span class="admin-card__note">Views</span></header>
+        {{ ranked(data.sources, empty='No visits in this period yet.') }}
+        <p class="admin-card__foot">“Direct” means a typed address, a bookmark, or an app that hides where the link was.</p>
+    </section>
+</div>
+
+<section class="admin-card" aria-labelledby="clicks-title">
+    <header class="admin-card__head"><h2 id="clicks-title">What people clicked</h2><span class="admin-card__note">Links that leave a page: email, phone, booking, live projects, downloads</span></header>
+    {% if data.clicks %}
+    <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th scope="col">Link</th><th scope="col">Goes to</th><th scope="col" class="is-num">Clicks</th><th scope="col" class="is-num">People</th></tr></thead>
+        <tbody>{% for row in data.clicks %}<tr><th scope="row">{{ row.label or '(no label)' }}</th><td class="ui-muted">{{ row.target or '–' }}</td><td class="is-num">{{ row.views }}</td><td class="is-num">{{ row.visitors }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="admin-card__empty">No clicks in this period yet. Clicks on email, phone, booking and outside links show up here.</p>{% endif %}
+</section>
+
+<div class="admin-grid-2">
+    <section class="admin-card" aria-labelledby="devices-title">
+        <header class="admin-card__head"><h2 id="devices-title">Devices</h2><span class="admin-card__note">Views</span></header>
+        {{ ranked(data.devices, empty='No visits in this period yet.') }}
+    </section>
+    <section class="admin-card" aria-labelledby="browsers-title">
+        <header class="admin-card__head"><h2 id="browsers-title">Browsers</h2><span class="admin-card__note">Views</span></header>
+        {{ ranked(data.browsers, empty='No visits in this period yet.') }}
+    </section>
+</div>
+
+<p class="admin-fineprint">How this is counted: each page view sends the page address, the site it came from and the device type to this server. A visitor is a code made from a random daily key, so nobody is tracked across days and no IP address or cookie is stored. Bots and your own signed-in visits are left out. Data older than 400 days is deleted.</p>
+{% endblock %}

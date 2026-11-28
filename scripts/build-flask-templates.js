@@ -69,7 +69,13 @@ function homepage(source) {
     review.find('.home-feedback-role').before('{% if row.role %}').after('{% endif %}');
     $('#reviews-thread').html('{% for row in home_sections.reviews %}'+rowCopy(review.toString(),'review',0,['quote','name','role'])+'{% endfor %}');
     for(const [id,kind] of [['services','services'],['principles','process'],['reviews','reviews']])$('#'+id).before(`{% if home_sections.${kind} %}`).after('{% endif %}');
-    $('#contact').before('{% include "public/home-tools.html" %}');
+    $('#contact').before('{% include "public/home-resources.html" %}');
+    // Optional availability line (hidden when empty), the client row and the contact form's need chips.
+    const availability=variant=>`{% if home_copy('hero.availability') %}<p class="availability availability--${variant}"><span class="availability__dot" aria-hidden="true"></span>{{ home_copy('hero.availability') }}</p>{% endif %}`;
+    $('#hero .hero-ctas').before(availability('hero'));
+    $('#contact .home-contact-intro').after(availability('contact'));
+    $('#hero .home-hero__grid').append('{% if clients %}<div class="home-clients"><p id="home-clients-label" class="home-clients__label">{{ home_copy(\'clients.label\') }}</p><ul class="home-clients__list" role="list" aria-labelledby="home-clients-label">{% for client in clients %}<li>{% if client.href %}<a href="{{ client.href }}">{{ client.name }}</a>{% else %}<span>{{ client.name }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}');
+    $('#contact-message').closest('.home-contact-field').before('<fieldset class="home-contact-needs"><legend class="home-contact-needs__legend">What do you need help with? <span>Pick any that fit.</span></legend><div class="home-contact-chips">{% for need in contact_needs %}<label class="home-chip"><input type="checkbox" name="need" value="{{ need }}"><span>{{ need }}</span></label>{% endfor %}</div></fieldset>');
     $('#work').before('{% if projects %}').after('{% endif %}');
     $('#latest-posts').before('{% if posts %}').after('{% endif %}');
     const filename=path.join(folder,'homepage-fields.json');
@@ -108,6 +114,8 @@ const navigation=header('.nav-links-desktop > a').slice(0,-1).map((i,el)=>{
 // Guides exist only in the Flask site (no static page), so the link is added here
 // rather than in components/header.html, which also builds the static output.
 navigation.push({id:'guides',href:'/guides.html',label:'Guides',section:null});
+// The About page (Flask only), offered as a navigation destination beside the homepage section.
+navigation.push({id:'about-page',href:'/about.html',label:'About',section:null});
 const identityDefault=withIdentity('{{IDENTITY}}').replaceAll('{{BASE_PATH}}','/').replace('>LAY SHAH</span>','>{{ branding.displayName }}</span>');
 const identityComponent='{% if brand_images.logo %}<span class="site-identity site-identity--uploaded"><img class="site-identity__upload" src="{{ brand_images.logo.url }}" alt="" width="{{ brand_images.logo.width }}" height="{{ brand_images.logo.height }}"><span data-branding="displayName">{{ branding.displayName }}</span></span>{% else %}'+identityDefault+'{% endif %}';
 fs.writeFileSync(path.join(folder,'identity.html'),identityComponent);
@@ -118,11 +126,29 @@ const footerRecipe=shellDOM('footer ul').first().find('li').eq(1).clone();
 footerRecipe.find('a').attr('href','{{ link.href }}').text('{{ link.label }}');
 function loop(recipe,expression='navigation'){return `{% for link in ${expression} %}`+recipe+'{% endfor %}';}
 header('.nav-links-desktop > a').slice(0,-1).remove();
-header('.nav-links-desktop').prepend(loop(navRecipe));
+// Desktop bar: links in order; Blog, Tools and Guides fold into one disclosure menu (see src/nav.js).
+header('.nav-links-desktop').prepend(
+    '{% for item in navigation_bar %}{% if item.get("children") %}'+
+    '<div class="site-nav__group" data-nav-group><button type="button" class="site-nav__link site-nav__trigger" aria-expanded="false" aria-controls="nav-group-{{ item.id }}">{{ item.label }}'+
+    '<svg class="site-nav__chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5l3 3 3-3"/></svg></button>'+
+    '<div id="nav-group-{{ item.id }}" class="site-nav__panel">{% for link in item.children %}<a href="{{ link.href }}" class="site-nav__panel-link">{{ link.label }}</a>{% endfor %}</div></div>'+
+    '{% else %}'+navRecipe.replace('{{ link.href }}','{{ item.href }}').replace('{{ link.label }}','{{ item.label }}')+'{% endif %}{% endfor %}');
 header('#mobile-menu > a').slice(0,-1).remove();
-header('#mobile-menu').prepend(loop(mobileRecipe));
+// The phone menu groups this page's sections apart from the other pages, and closes with contact and profiles.
+header('#mobile-menu').prepend(
+    '<div class="site-menu__groups">'+
+    '<nav class="site-menu__group site-menu__group--pages" aria-label="Main">'+
+    '{% for link in navigation if link.id not in resource_ids %}<a href="{{ link.href }}" class="site-menu__link">{{ link.label }}</a>{% endfor %}</nav>'+
+    '{% set resources = navigation|selectattr("id", "in", resource_ids)|list %}{% if resources %}'+
+    '<nav class="site-menu__group site-menu__group--sections" aria-labelledby="site-menu-resources"><p id="site-menu-resources" class="site-menu__label">{{ resources_label }}</p>'+
+    '{% for link in resources %}<a href="{{ link.href }}" class="site-menu__link">{{ link.label }}</a>{% endfor %}</nav>{% endif %}'+
+    '</div>');
+header('#mobile-menu').append('{% if profile_links %}<p class="site-menu__profiles">{% for profile in profile_links %}<a href="{{ profile.url }}" rel="me noopener" target="_blank">{{ profile.label }}</a>{% endfor %}</p>{% endif %}');
 shellDOM('footer ul').first().find('li').slice(1).remove();
 shellDOM('footer ul').first().append(loop(footerRecipe.toString(),'footer_navigation'));
+shellDOM('footer ul').first().append('<li><a href="{{BASE_PATH}}about.html">About</a></li>');
+// The owner's profiles, marked rel="me" so search engines connect them to this site.
+shellDOM('footer ul').eq(1).append('{% for profile in profile_links %}<li><a href="{{ profile.url }}" rel="me noopener" target="_blank">{{ profile.label }}</a></li>{% endfor %}');
 let shell=shellDOM.html().replace('<head></head>',headSource);
 shell = shell.replace(/<title>[\s\S]*?(?=    <!-- Favicon -->)/, '{% include "components/seo.html" %}\n');
 shell = shell.replace('{{NAV_CONTENT}}','{% include "header.html" %}').replace('{{BODY_CONTENT}}','{% block content %}{% endblock %}').replace('{{PAGE_SCRIPTS}}','');
@@ -141,7 +167,7 @@ for(const name of ['projects','blog','tools']){
     const metadata=JSON.parse(fs.readFileSync('pages.json','utf8'))[`${name}.html`];
     const value=target=>target.text().trim().replace(/\s+/g,' ');
     collectionFields[name]=[
-        ...(name==='tools'?[]:[{key:'heading',label:'Heading',group:'Introduction',limit:180,type:'text',default:value(h1.contents().filter((_,n)=>n.type==='text'&&n.data.trim()).first())},{key:'accent',label:'Accent line',group:'Introduction',limit:180,type:'text',default:value(h1.find('span').first())}]),
+        ...(name==='tools'?[{key:'heading',label:'Heading',group:'Introduction',limit:180,type:'text',default:'Tools I’ve tested.'},{key:'accent',label:'Accent line',group:'Introduction',limit:180,type:'text',default:'And what each one is good for.'}]:[{key:'heading',label:'Heading',group:'Introduction',limit:180,type:'text',default:value(h1.contents().filter((_,n)=>n.type==='text'&&n.data.trim()).first())},{key:'accent',label:'Accent line',group:'Introduction',limit:180,type:'text',default:value(h1.find('span').first())}]),
         {key:'intro',label:'Introduction',group:'Introduction',type:'text',limit:1000,multiline:true,default:value(h1.parent().find('>p').first())},
         {key:'seo_title',label:'Search title',group:'Search appearance',type:'text',limit:200,default:metadata.title},
         {key:'seo_description',label:'Search description',group:'Search appearance',type:'text',limit:500,multiline:true,default:metadata.description},
@@ -165,7 +191,7 @@ for (const name of ['index','projects','blog']) {
     const slots={HOMEPAGE_PROJECTS:'home-projects',HOMEPAGE_BLOG_POSTS:'home-posts',WORK_STACK:'project-list',BLOG_POST_ROWS:'post-list'};
     for(const [slot,partial] of Object.entries(slots)) source=source.replace(`{{${slot}}}`,`{% include "public/${partial}.html" %}`);
     source=source.replace(/data-netlify="true" data-netlify-honeypot="bot-field"/,'action="/contact"');
-    source=source.replace('<input type="hidden" name="form-name" value="contact">','<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">');
+    source=source.replace('<input type="hidden" name="form-name" value="contact">','<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="form-started" value="{{ contact_form_started() }}">');
     if(name==='index'){
         source=source.replace(/<form id="contact-form"[^>]*>/,'$&{% if is_preview %}<p class="ui-notice">The contact form is inactive in this preview.</p><fieldset disabled>{% endif %}');
         source=source.replace('</form>','{% if is_preview %}</fieldset>{% endif %}</form>');

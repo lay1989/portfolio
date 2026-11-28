@@ -18,7 +18,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from .admin import private
 from .extensions import db
 from .models import ManagedPage, MediaAsset, PageRevision
-from .public import render_collection, render_home
+from .public import render_about, render_collection, render_home
 from .services.branding import navigation_spec
 from .services.branding_media import media_for, read_brand_media, sync_page_references
 from .services.content import ContentError
@@ -44,12 +44,19 @@ LABELS = {
     "blog": "Blog page",
     "tools": "Tools page",
     "guides": "Guides page",
+    "about": "About page",
 }
 
 
 def get_page(key):
     if key not in LABELS:
         abort(404)
+    if db.session.get(ManagedPage, key) is None:
+        # Pages added after the first import start from their defaults.
+        from .services.pages import seed_pages
+
+        seed_pages()
+        db.session.commit()
     return db.get_or_404(ManagedPage, key)
 
 
@@ -68,6 +75,8 @@ def preview(key, payload, notice):
             payload=payload,
             notice=notice,
         )
+    if key == "about":
+        return render_about(payload, notice=notice)
     return render_home(
         payload if key == "homepage" else None,
         contact_override=payload if key == "contact" else None,

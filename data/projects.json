@@ -363,13 +363,13 @@
       "category": "Content Management System",
       "year": "2025",
       "shortDesc": "A custom catalog system for a fabric wholesaler, with bulk product uploads, image processing, and PDF catalog management.",
-      "heroImg": "./public/images/KAMALDEEP ENTERPRISE - Premium Fabric Wholesaler.webp",
+      "heroImg": "./public/images/Kamaldeep Enterprise - hero.webp",
       "role": "Full Stack Developer",
       "timeline": "10 Weeks",
       "tools": "Python, Flask, PostgreSQL, Tailwind CSS, JavaScript",
       "budget": "$6,800",
       "clientType": "Fabric Wholesale Business",
-      "liveUrl": "https://kamaldeep-enterprise.onrender.com/",
+      "liveUrl": "https://kamaldeepenterprise.com/",
       "githubUrl": null,
       "overview": "Kamaldeep Enterprise relied on archaic, manual processes to manage thousands of fabric SKUs. This custom Content Management System completely digitized their wholesale operations. By automating PDF catalog generation, image processing, and inventory management, the platform transformed a logistical nightmare into a streamlined sales tool.",
       "challenge": "Managing a massive, constantly evolving fabric catalog manually was bottlenecking B2B sales. The client urgently needed a reliable, easy-to-use system capable of bulk-processing media and instantly synchronizing inventory updates across their entire client network.",
@@ -433,8 +433,8 @@
         "User satisfaction": "+65%"
       },
       "screenshots": [
-        "./public/images/KAMALDEEP ENTERPRISE - Premium Fabric Wholesaler.webp",
-        "./public/images/KAMALDEEP ENTERPRISE - Premium Fabric Wholesaler Dashboard.webp"
+        "./public/images/Kamaldeep Enterprise - hero.webp",
+        "./public/images/Kamaldeep Enterprise - wholesale partner.webp"
       ],
       "testimonial": {
         "quote": "The CMS has revolutionized how we manage our fabric catalog. What used to take hours now takes minutes. Our clients love the organized presentation and easy access to our products.",
@@ -443,7 +443,7 @@
         "avatar": null
       },
       "lessonsLearned": "Building for non-technical users requires extreme attention to UX. The bulk upload feature and automated thumbnail generation were game-changers. Investing time in user training and documentation was crucial for adoption.",
-      "contentImg": "./public/images/KAMALDEEP ENTERPRISE - Premium Fabric Wholesaler Dashboard.webp",
+      "contentImg": "./public/images/Kamaldeep Enterprise - wholesale partner.webp",
       "websiteUrl": "https://kamaldeep-enterprise.onrender.com/"
     },
     {

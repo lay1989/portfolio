@@ -1,0 +1,63 @@
+{% from 'components/ui.html' import collection_image with context %}
+{#- Free resources: the Guides and Tools picked for the homepage (empty positions fill
+    themselves), side by side on wide screens. Each column shows only when it has entries. -#}
+{% if guides or tools %}
+<section id="resources" class="home-resources" aria-labelledby="home-resources-heading" data-lane="left">
+    <div class="home-shell">
+        <header class="home-section-head">
+            <h2 id="home-resources-heading" class="home-heading">{{ home_copy('resources.title') }}<br><span>{{ home_copy('resources.accent') }}</span></h2>
+            <div class="home-section-intro">
+                <p class="home-resources-intro">{{ home_copy('resources.intro') }}</p>
+            </div>
+        </header>
+        <div class="home-resources-grid{{ ' home-resources-grid--single' if not (guides and tools) else '' }}">
+            {% if guides %}
+            <div class="home-resources-group" id="guides">
+                <div class="home-resources-group__head">
+                    <h3 class="home-resources-group__title">{{ home_copy('guides.label') }}</h3>
+                    <p class="home-resources-group__intro">{{ home_copy('guides.intro') }}</p>
+                </div>
+                <ul class="home-resources-list">
+                    {% for entry in guides %}{% set data=entry.published %}
+                    <li class="home-resource" data-guide="{{ entry.id }}">
+                        {% set picture=collection_image(data,'guide') %}{% if picture|trim %}<a class="home-resource__image" href="{{ entry.path }}" tabindex="-1" aria-hidden="true">{{ picture }}</a>{% endif %}
+                        <p class="meta home-resource__meta">{% if data.get('category') %}<span>{{ data.category }}</span>{% endif %}{% if data.get('format') %}<span>{{ data.format }}</span>{% endif %}</p>
+                        <h4 class="home-resource__title"><a href="{{ entry.path }}">{{ data.title }}</a></h4>
+                        <p class="home-resource__summary">{{ data.summary }}</p>
+                        <p class="home-resource__actions">
+                            <a class="line-link" href="{{ entry.path }}" aria-label="Read {{ data.title }}">Read the guide</a>
+                            {% if data.get('file') %}<a class="line-link" href="{{ guide_file_url(data.file) }}" download aria-label="{{ home_copy('guides.download') }}: {{ data.title }}">{{ home_copy('guides.download') }}</a>{% endif %}
+                        </p>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a class="home-resources-all line-link" href="/guides.html">{{ home_copy('guides.allGuides') }}</a>
+            </div>
+            {% endif %}
+            {% if tools %}
+            <div class="home-resources-group" id="tools">
+                <div class="home-resources-group__head">
+                    <h3 class="home-resources-group__title">{{ home_copy('tools.label') }}</h3>
+                    <p class="home-resources-group__intro">{{ home_copy('tools.intro') }}</p>
+                </div>
+                <ul class="home-resources-list">
+                    {% for entry in tools %}{% set data=entry.published %}{% set links=data|tool_links %}
+                    <li class="home-resource home-tool" data-tool="{{ entry.id }}">
+                        {% set picture=collection_image(data,'tool') %}{% if picture|trim %}<a class="home-resource__image" href="{{ entry.path }}" tabindex="-1" aria-hidden="true">{{ picture }}</a>{% endif %}
+                        {% if data.get('category') %}<p class="meta home-resource__meta"><span>{{ data.category }}</span></p>{% endif %}
+                        <h4 class="home-resource__title"><a href="{{ entry.path }}">{{ data.title }}</a></h4>
+                        <p class="home-resource__summary">{{ data.summary }}</p>
+                        <p class="home-resource__actions">
+                            <a class="home-tool-about line-link" href="{{ entry.path }}" aria-label="{{ home_copy('tools.about') }}: {{ data.title }}">{{ home_copy('tools.about') }}</a>
+                            {% if links.launch_url %}<a class="home-tool-open line-link" href="{{ links.launch_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ home_copy('tools.open') }}: {{ data.title }} (opens in a new tab)">{{ home_copy('tools.open') }}<svg class="home-resource__external" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4 2.5h5.5V8M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
+                        </p>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a class="home-resources-all home-tools-all line-link" href="/tools.html">{{ home_copy('tools.allTools') }}</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}

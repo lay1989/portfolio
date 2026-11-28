@@ -158,10 +158,10 @@ def homepage():
     settings = db.get_or_404(Homepage, 1)
     entries = db.session.scalars(
         db.select(Entry)
-        .where(Entry.kind.in_(("project", "post", "tool")))
+        .where(Entry.kind.in_(("project", "post", "guide", "tool")))
         .order_by(Entry.kind, Entry.position, Entry.id)
     ).all()
-    selected = {kind: ["", "", ""] for kind in ("project", "post", "tool")}
+    selected = {kind: ["", "", ""] for kind in ("project", "post", "guide", "tool")}
     for kind, slots in selected.items():
         featured = sorted(
             (e for e in entries if e.kind == kind and e.featured_position is not None),

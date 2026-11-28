@@ -21,19 +21,35 @@ from sqlalchemy.exc import SQLAlchemyError
 from . import ROOT
 from .extensions import db
 from .models import Entry, EntryAddress, Inquiry
-from .services.branding import navigation_for
+from .services.branding import RESOURCE_IDS, navigation_bar, navigation_for
 from .services.branding_media import brand_image_info
 from .services.collections import collection
 from .services.content import clean_rich_text
 from .services.guide_files import file_url as guide_file_url
 from .services.guide_files import size_label as guide_file_size
 from .services.home_sections import sections_for
-from .services.inquiries import contact_limit, queue_notification
+from .services.inquiries import (
+    contact_form_token,
+    contact_limit,
+    pow_challenge,
+    pow_solved,
+    prune_spam,
+    queue_notification,
+    spam_check,
+    spam_limit,
+)
 from .services.media import placement_info
-from .services.pages import clean_inline, defaults, published_page, site_values
+from .services.pages import (
+    clean_inline,
+    defaults,
+    profile_links,
+    published_page,
+    site_values,
+)
 from .services.project_details import feedback_for, figures_for
 from .services.seo import (
     COLLECTION_PAGES,
+    about_schema,
     collection_schema,
     entry_modified,
     entry_schema,
@@ -87,6 +103,11 @@ def image_info(source):
     }
 
 
+@public.app_template_global()
+def contact_form_started():
+    return contact_form_token()
+
+
 @public.app_context_processor
 def shared_context():
     site = site_values(g.get("site_override"))
@@ -102,12 +123,18 @@ def shared_context():
             page, brand_images, image_info, g.get("private_brand_images", False)
         ),
         "navigation": navigation,
+        "navigation_bar": navigation_bar(
+            navigation, branding.get("nav.resources.label") or "Resources"
+        ),
+        "resource_ids": RESOURCE_IDS,
+        "resources_label": branding.get("nav.resources.label") or "Resources",
         "footer_navigation": [
             link
             for link in navigation
             if link["id"] in ("projects", "blog", "tools", "guides")
         ],
         "site": site,
+        "profile_links": profile_links(site),
         "BASE_PATH": "/",
         "CONTACT_EMAIL": site["email"],
         "BOOKING_URL": site["bookingUrl"],
@@ -183,7 +210,104 @@ def home():
     return render_home()
 
 
-COUNT_WORDS = "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split()
+@public.get("/about.html")
+def about():
+    return render_about()
+
+
+def render_about(payload=None, *, notice=None):
+    g.private_brand_images = notice is not None
+    data = {
+        **defaults("about"),
+        **(published_page("about") if payload is None else payload),
+    }
+    root = current_app.config["SITE_URL"]
+    page = {
+        "title": data["seo_title"],
+        "description": data["seo_description"],
+        "canonical": root + "/about.html",
+        "ogType": "profile",
+        "ogUrl": root + "/about.html",
+        "noindex": not indexed(data),
+    }
+    page.update(ogTitle=page["title"], ogDescription=page["description"])
+    page["structuredData"] = about_schema(page, published_page("branding"))
+    paragraphs = [
+        part.strip() for part in re.split(r"\n\s*\n", data["body"]) if part.strip()
+    ]
+    return render_template(
+        "public/about.html",
+        page=page,
+        about=data,
+        paragraphs=paragraphs,
+        **about_extras(data),
+        is_preview=notice is not None,
+        page_preview_notice=notice,
+    )
+
+
+def about_extras(data):
+    """Extra material for the About page: the owner's questions and answers, the
+    availability line from the homepage, and live counts of what the site publishes."""
+    faqs = []
+    for i in range(1, 7):
+        question = (data.get(f"faq.{i}.question") or "").strip()
+        answer = (data.get(f"faq.{i}.answer") or "").strip()
+        if question and answer:
+            faqs.append({"question": question, "answer": answer})
+    home = published_page("homepage")
+    return {
+        "faqs": faqs,
+        "question_label": home.get("about.questionLabel", ""),
+        "question": home.get("about.question", ""),
+        "availability": home.get("hero.availability", ""),
+        "library": [
+            {
+                "href": "/blog.html",
+                "label": "Articles",
+                "count": len(entries("post")),
+                "note": "Plain-English notes on planning, building and running websites and web apps.",
+                "drawing": "notebook",
+            },
+            {
+                "href": "/tools.html",
+                "label": "Tools",
+                "count": len(entries("tool")),
+                "note": "Software I have tried, with what each one is good for and where it falls short.",
+                "drawing": "toolbox",
+            },
+            {
+                "href": "/guides.html",
+                "label": "Guides",
+                "count": len(entries("guide")),
+                "note": "Free checklists to download, for launching a site or putting AI to work.",
+                "drawing": "checklist",
+            },
+        ],
+    }
+
+
+# Fixed choices on the contact form; anything else a browser sends is ignored.
+CONTACT_NEEDS = ("Website", "Web app", "Online shop", "AI automation", "Something else")
+
+
+def worked_with(names):
+    """Client names typed in the homepage editor, each linked to its case study when a
+    published project has the same title. Unknown names still show, unlinked."""
+    projects = {
+        entry.published.get("title", "").strip().casefold(): entry.path
+        for entry in entries("project")
+    }
+    clients = []
+    for name in (part.strip() for part in names.split(",")):
+        if name:
+            clients.append({"name": name, "href": projects.get(name.casefold(), "")})
+    return clients
+
+
+COUNT_WORDS = (
+    "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split()
+)
 
 
 def count_word(number):
@@ -236,6 +360,15 @@ def render_home(
             )
         )
 
+    def filled(kind):
+        """The owner's picks first; empty positions show the newest articles,
+        or the first Guides and Tools in their collection order."""
+        picks = featured(kind)
+        rest = [entry for entry in entries(kind) if entry not in picks]
+        if kind == "post":
+            rest.sort(key=lambda e: e.published.get("date", ""), reverse=True)
+        return picks + rest[: 3 - len(picks)]
+
     page = page_config("index.html")
     page.update(
         title=data["seo.title"],
@@ -256,8 +389,11 @@ def render_home(
         section_text=section_text,
         home_sections=sections,
         projects=featured("project"),
-        posts=featured("post"),
-        tools=featured("tool"),
+        posts=filled("post"),
+        tools=filled("tool"),
+        guides=filled("guide"),
+        clients=worked_with(data.get("clients.names", "")),
+        contact_needs=CONTACT_NEEDS,
         is_preview=notice is not None,
         page_preview_notice=notice,
     )
@@ -321,9 +457,7 @@ def render_collection(kind, template, *, payload=None, notice=None):
                 "post": "posts",
                 "tool": "tools",
                 "guide": "guides",
-            }[kind]: context[
-                "pagination"
-            ].items
+            }[kind]: context["pagination"].items
         },
     )
 
@@ -432,6 +566,7 @@ def render_entry(entry, preview=False, payload=None, revision=None):
     return render_template(
         f"public/{entry.kind}.html",
         next_entry=next_entry,
+        related=[] if preview else related_posts(entry, next_entry),
         entry=entry,
         data=data,
         project_figures=figures_for(data) if entry.kind == "project" else [],
@@ -445,6 +580,48 @@ def render_entry(entry, preview=False, payload=None, revision=None):
     )
 
 
+def entry_text(data):
+    """The article's rendered text sources, for finding which pages it links to."""
+    parts = [data.get("body", "")]
+    parts += [
+        block.get("html", "")
+        for block in data.get("blocks", [])
+        if isinstance(block, dict)
+    ]
+    return " ".join(part for part in parts if isinstance(part, str))
+
+
+def related_posts(entry, next_entry, limit=3):
+    """Articles to read next: on an article, the closest topics; on a project, articles that link to it."""
+    if entry.kind not in ("post", "project"):
+        return []
+    posts = [post for post in entries("post") if post.id != entry.id]
+    if entry.kind == "project":
+        addresses = {entry.path} | set(
+            db.session.scalars(
+                db.select(EntryAddress.path).where(EntryAddress.entry_id == entry.id)
+            )
+        )
+        pattern = re.compile("|".join(re.escape(f'href="{path}') for path in addresses))
+        return [post for post in posts if pattern.search(entry_text(post.published))][
+            :limit
+        ]
+    data = entry.published
+    tags = set(data.get("tags") or [])
+
+    def closeness(post):
+        other = post.published
+        return (
+            other.get("category") == data.get("category"),
+            len(tags & set(other.get("tags") or [])),
+            f'href="{post.path}' in entry_text(data),
+            other.get("date", ""),
+        )
+
+    choices = [post for post in posts if not next_entry or post.id != next_entry.id]
+    return sorted(choices, key=closeness, reverse=True)[:limit]
+
+
 def render_address():
     reservation = db.get_or_404(EntryAddress, request.path)
     entry = db.get_or_404(Entry, reservation.entry_id)
@@ -455,6 +632,54 @@ def render_address():
         response.headers["Cache-Control"] = "no-store"
         return response
     return render_entry(entry)
+
+
+# Addresses from the earlier version of the site that Google still crawls.
+# The old project page took a numeric id; these ids come from data/projects.json.
+LEGACY_PROJECT_IDS = {
+    "1": "ghermar-sons",
+    "2": "swiftbuild-infratech",
+    "3": "crypto-trading-analytics",
+    "4": "kamaldeep-enterprise",
+    "5": "aroma-cafe",
+    "6": "stark-ev",
+    "7": "taskflow-pro",
+    "8": "capital-tyres",
+    "9": "intent-studio",
+    "10": "ash-clipping",
+}
+LEGACY_PAGES = {
+    "/index": "/",
+    "/projects": "/projects.html",
+    "/blog": "/blog.html",
+    "/tools": "/tools.html",
+    "/guides": "/guides.html",
+}
+
+
+def published_path(path):
+    """The current address of a published entry once reachable at `path`, if any."""
+    reservation = db.session.get(EntryAddress, path)
+    entry = reservation and db.session.get(Entry, reservation.entry_id)
+    return entry.path if entry and entry.published is not None else None
+
+
+def legacy_redirect():
+    """A permanent redirect for an old address that now has a home, else None."""
+    if request.method not in ("GET", "HEAD"):
+        return None
+    path = request.path.rstrip("/") or "/"
+    target = None
+    if path == "/project-details":
+        slug = LEGACY_PROJECT_IDS.get(request.args.get("id", ""))
+        target = slug and published_path(f"/projects/{slug}.html")
+    elif path in LEGACY_PAGES:
+        target = LEGACY_PAGES[path]
+    elif "." not in PurePosixPath(path).name:
+        target = published_path(path + ".html")
+    if not target or target == request.full_path.rstrip("?"):
+        return None
+    return redirect(target, code=301)
 
 
 @public.get("/projects/<slug>.html")
@@ -520,6 +745,22 @@ def contact():
         and "\x00" not in message
     ):
         return jsonify(error="Check your name, email, and message."), 422
+    # The browser must have solved this page's puzzle (see /contact/challenge).
+    if not pow_solved(request.form.get("altcha")):
+        return jsonify(
+            error="Your browser could not finish the spam check. Reload the page and try again."
+        ), 400
+    reason, certain = spam_check(request.form, email)
+    if reason:
+        # Certain spam is not saved; possible spam is kept, within its own limit.
+        if not certain:
+            prune_spam()
+            if not spam_limit():
+                db.session.add(
+                    Inquiry(name=name, email=email, message=message, spam_reason=reason)
+                )
+        db.session.commit()
+        return accepted()
     retry_after = contact_limit()
     if retry_after:
         db.session.commit()
@@ -528,12 +769,28 @@ def contact():
             429,
             {"Retry-After": str(retry_after), "Cache-Control": "no-store"},
         )
+    needs = [need for need in CONTACT_NEEDS if need in request.form.getlist("need")]
+    if needs:
+        message = f"Looking for: {', '.join(needs)}\n\n{message}"
     inquiry = Inquiry(name=name, email=email, message=message)
     db.session.add(inquiry)
     db.session.flush()
     queue_notification(inquiry)
     db.session.commit()
-    return jsonify(ok=True, notification=inquiry.notification_state), 201
+    return accepted()
+
+
+def accepted():
+    """The reply to every accepted message, so senders cannot tell what was spam."""
+    state = (
+        "queued" if current_app.config["INQUIRY_EMAIL_ENABLED"] else "not_configured"
+    )
+    return jsonify(ok=True, notification=state), 201
+
+
+@public.get("/contact/challenge")
+def contact_challenge():
+    return jsonify(pow_challenge()), 200, {"Cache-Control": "no-store"}
 
 
 @public.get("/healthz")

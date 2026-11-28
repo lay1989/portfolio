@@ -418,14 +418,18 @@ def test_inbox_explains_delivery_status_without_mutation(app, owner, email_confi
 def test_additive_migration_preserves_old_inquiries_and_does_not_backfill_email(app):
     with app.app_context():
         downgrade(revision="d94f7e6a210b")
-        inquiry = Inquiry(
-            name="Existing", email="existing@example.test", message="Retain this"
-        )
-        db.session.add(inquiry)
+        # Raw SQL: the current model has columns this older schema does not.
+        identity = db.session.execute(
+            db.text(
+                "INSERT INTO inquiry (name, email, message, notification_state, created_at) "
+                "VALUES ('Existing', 'existing@example.test', 'Retain this', 'not_configured', "
+                "'2026-11-01 00:00:00.000000') RETURNING id"
+            )
+        ).scalar_one()
         db.session.commit()
-        identity = inquiry.id
         upgrade()
         assert db.session.get(Inquiry, identity).message == "Retain this"
+        assert db.session.get(Inquiry, identity).spam_reason is None
         assert db.session.get(Inquiry, identity).notification_state == "not_configured"
         assert (
             db.session.scalar(db.select(db.func.count()).select_from(InquiryDelivery))

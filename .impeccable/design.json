@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-22T04:25:11+00:00",
+  "title": "Design System: layshah.dev website manager",
+  "extensions": {
+    "colorMeta": {
+      "emerald": {
+        "role": "primary",
+        "displayName": "Trust Emerald",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-deep": {
+        "role": "primary",
+        "displayName": "Deep Emerald",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-wash": {
+        "role": "primary",
+        "displayName": "Emerald Wash",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ],
+        "note": "Dark appearance uses rgba(52,211,153,.14)."
+      },
+      "emerald-chart-light": {
+        "role": "primary",
+        "displayName": "Chart Mint",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ],
+        "note": "Dark appearance uses rgba(52,211,153,.26); hover .42."
+      },
+      "emerald-chart-light-hover": {
+        "role": "primary",
+        "displayName": "Chart Mint Hover",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-dark-mode": {
+        "role": "primary",
+        "displayName": "Trust Emerald (dark appearance)",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-dark-mode-hover": {
+        "role": "primary",
+        "displayName": "Trust Emerald Hover (dark appearance)",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-dark-mode-ink": {
+        "role": "primary",
+        "displayName": "Emerald Button Ink (dark appearance)",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "amber-draft": {
+        "role": "secondary",
+        "displayName": "Draft Amber",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "amber-draft-ink": {
+        "role": "secondary",
+        "displayName": "Draft Amber Ink",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "amber-draft-wash": {
+        "role": "secondary",
+        "displayName": "Draft Amber Wash",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ],
+        "note": "Dark appearance uses rgba(251,191,36,.14)."
+      },
+      "amber-draft-dark-mode": {
+        "role": "secondary",
+        "displayName": "Draft Amber (dark appearance)",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "amber-draft-dark-mode-ink": {
+        "role": "secondary",
+        "displayName": "Draft Amber Ink (dark appearance)",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger Red",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Danger Wash",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2"
+        ],
+        "note": "Dark appearance uses rgba(248,113,113,.14)."
+      },
+      "danger-dark-mode": {
+        "role": "tertiary",
+        "displayName": "Danger Red (dark appearance)",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Canvas (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "panel-dark": {
+        "role": "neutral",
+        "displayName": "Panel (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "rail-dark": {
+        "role": "neutral",
+        "displayName": "Rail (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "hairline-strong-dark": {
+        "role": "neutral",
+        "displayName": "Strong Hairline (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted Ink (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink-faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint Ink (dark appearance)",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "The single h1 per manager screen; the only Petrona use."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "h2/h3 and collapsible panel summaries in the work area."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Card header headings."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Figures in the stat strip; tabular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text and input text."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, nav links, table cells."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Notes, help text, status labels."
+      },
+      "group-label": {
+        "displayName": "Group label",
+        "purpose": "Uppercase group headings in the section panel and drawer only."
+      },
+      "rail-label": {
+        "displayName": "Rail label",
+        "purpose": "Word under each rail icon."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-edge",
+        "value": "0 1px 2px rgba(15,23,42,.05), 0 2px 8px rgba(15,23,42,.04)",
+        "dark": "0 1px 2px rgba(0,0,0,.4)",
+        "purpose": "Every card and panel; selected segment."
+      },
+      {
+        "name": "pop",
+        "value": "0 4px 10px rgba(15,23,42,.08), 0 16px 32px rgba(15,23,42,.12)",
+        "dark": "0 8px 28px rgba(0,0,0,.55)",
+        "purpose": "New menu and in-row Move popover only."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgba(4,120,87,.22)",
+        "dark": "0 0 0 3px rgba(52,211,153,.28)",
+        "purpose": "Focused inputs, editor canvas, targeted inquiry."
+      },
+      {
+        "name": "frosted-bar",
+        "value": "background: color-mix(in srgb, var(--a-bg) 92%, transparent); backdrop-filter: saturate(1.4) blur(10px)",
+        "purpose": "Sticky toolbar (save bar uses 94% and blur(8px))."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": ".16s ease",
+        "purpose": "Background, border, colour and box-shadow changes on controls, nav and chart bars."
+      },
+      {
+        "name": "disclosure",
+        "value": "transform .2s ease",
+        "purpose": "Chevron rotation on collapsible panels."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px)",
+        "purpose": "Button :active."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: .01ms",
+        "purpose": "Applied to everything under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-max",
+        "value": "639px",
+        "purpose": "Toolbar trims to Menu, page name, New; wide table columns hide."
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Rail + panel sidebar appears; drawer button hides."
+      },
+      {
+        "name": "lg-narrow-max",
+        "value": "1199px",
+        "purpose": "Panel narrows to 208px."
+      },
+      {
+        "name": "container-stats",
+        "value": "640px (container)"
+      },
+      {
+        "name": "container-grid-2",
+        "value": "760px (container)"
+      },
+      {
+        "name": "container-editor",
+        "value": "960px (container)"
+      },
+      {
+        "name": "container-overview",
+        "value": "980px (container)"
+      }
+    ],
+    "scope": {
+      "selector": ".admin-workspace",
+      "darkSelector": ".dark .admin-workspace",
+      "tokenPrefix": "--a-",
+      "sharedBrandSource": [
+        "design/system.json",
+        "styles/design.generated.css"
+      ],
+      "adminSource": [
+        "styles/admin.css",
+        "app/templates/admin/"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one emerald action per region: Publish, New, Add.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>New</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px;font:600 .875rem/1 \"Bricolage Grotesque\",Arial,sans-serif;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease;}.ds-btn:active{transform:translateY(1px);}.ds-btn:focus-visible{outline:2px solid #047857;outline-offset:2px;}.ds-btn-primary{background:#047857;color:#fff;}.ds-btn-primary:hover{background:#065f46;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Save draft, Preview changes, Move.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Save draft</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px;font:600 .875rem/1 \"Bricolage Grotesque\",Arial,sans-serif;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease;}.ds-btn:active{transform:translateY(1px);}.ds-btn:focus-visible{outline:2px solid #047857;outline-offset:2px;}.ds-btn-secondary{background:#fff;color:#0f172a;border-color:#cbd5e1;box-shadow:0 1px 1px rgba(15,23,42,.04);}.ds-btn-secondary:hover{background:#eef2f6;border-color:#5b6b80;}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet toolbar action such as View website.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">View website<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-9 9\"/><path d=\"M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px;font:600 .875rem/1 \"Bricolage Grotesque\",Arial,sans-serif;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease;}.ds-btn:active{transform:translateY(1px);}.ds-btn:focus-visible{outline:2px solid #047857;outline-offset:2px;}.ds-btn-ghost{background:transparent;color:#475569;}.ds-btn-ghost:hover{background:rgba(15,23,42,.06);color:#0f172a;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with emerald border and ring on focus.",
+      "html": "<label class=\"ds-field\">Title<input class=\"ds-input\" type=\"text\" placeholder=\"Project title\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:500 .875rem \"Bricolage Grotesque\",Arial,sans-serif;color:#0f172a;max-width:320px;}.ds-input{min-height:38px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font:400 .9375rem/1.4 \"Bricolage Grotesque\",Arial,sans-serif;transition:border-color .16s ease,box-shadow .16s ease;}.ds-input::placeholder{color:#5b6b80;}.ds-input:hover{border-color:#5b6b80;}.ds-input:focus{outline:none;border-color:#047857;box-shadow:0 0 0 3px rgba(4,120,87,.22);}"
+    },
+    {
+      "name": "Section Panel Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Group label plus 36px links with tabular counts; current page in emerald wash.",
+      "html": "<nav class=\"ds-nav\"><h2>Content</h2><a href=\"#\" aria-current=\"page\">Projects<span>10</span></a><a href=\"#\">Blog<span>6</span></a><a href=\"#\">Tools<span>4</span></a></nav>",
+      "css": ".ds-nav{display:grid;gap:2px;width:236px;padding:12px;background:#eef2f6;font-family:\"Bricolage Grotesque\",Arial,sans-serif;}.ds-nav h2{margin:0;padding:0 10px 6px;font:600 .6875rem \"Bricolage Grotesque\",Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#5b6b80;}.ds-nav a{display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:0 10px;border-radius:8px;font-size:.875rem;color:#475569;text-decoration:none;transition:background-color .16s ease,color .16s ease;}.ds-nav a span{font-size:.75rem;font-weight:500;color:#5b6b80;font-variant-numeric:tabular-nums;}.ds-nav a:hover{background:rgba(15,23,42,.06);color:#0f172a;}.ds-nav a[aria-current=page]{background:#d1fae5;color:#065f46;font-weight:600;}.ds-nav a[aria-current=page] span{color:inherit;}.ds-nav a:focus-visible{outline:2px solid #047857;outline-offset:2px;}"
+    },
+    {
+      "name": "Card with Header",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat 12px surface with hairline header, title left and emerald link right.",
+      "html": "<section class=\"ds-card\"><header><h2>Inquiries</h2><a href=\"#\">0 saved<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></header><p>No messages yet. When someone sends the contact form, it lands here.</p></section>",
+      "css": ".ds-card{max-width:360px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 2px 8px rgba(15,23,42,.04);font-family:\"Bricolage Grotesque\",Arial,sans-serif;}.ds-card header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #e2e8f0;}.ds-card h2{margin:0;font:600 .9375rem \"Bricolage Grotesque\",Arial,sans-serif;color:#0f172a;}.ds-card a{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:500;color:#047857;text-decoration:none;}.ds-card a svg{transition:transform .16s ease;}.ds-card a:hover svg{transform:translateX(2px);}.ds-card p{margin:0;padding:20px;font-size:.875rem;color:#475569;}"
+    },
+    {
+      "name": "Publish Track",
+      "kind": "custom",
+      "refersTo": "status-dot",
+      "description": "Signature: three dots joined by hairlines plus a text label, for draft, unpublished changes and published.",
+      "html": "<div class=\"ds-tracks\"><span class=\"ds-status\" data-state=\"draft\"><span class=\"ds-track\" aria-hidden=\"true\"><i></i><i></i><i></i></span>Draft</span><span class=\"ds-status\" data-state=\"changed\"><span class=\"ds-track\" aria-hidden=\"true\"><i></i><i></i><i></i></span>Published · Unpublished changes</span><span class=\"ds-status\" data-state=\"published\"><span class=\"ds-track\" aria-hidden=\"true\"><i></i><i></i><i></i></span>Published</span></div>",
+      "css": ".ds-tracks{display:grid;gap:10px;font-family:\"Bricolage Grotesque\",Arial,sans-serif;}.ds-status{display:inline-flex;align-items:center;gap:8px;font-size:.8125rem;color:#475569;white-space:nowrap;}.ds-track{display:inline-flex;align-items:center;}.ds-track i{width:7px;height:7px;border-radius:50%;background:#cbd5e1;}.ds-track i+i{margin-left:9px;position:relative;}.ds-track i+i::before{content:\"\";position:absolute;right:7px;top:3px;width:9px;height:1px;background:#cbd5e1;}.ds-status[data-state=published] .ds-track i,.ds-status[data-state=published] .ds-track i+i::before{background:#047857;}.ds-status[data-state=changed] .ds-track i:nth-child(-n+2),.ds-status[data-state=changed] .ds-track i:nth-child(2)::before{background:#047857;}.ds-status[data-state=changed] .ds-track i:nth-child(3){background:#d97706;}.ds-status[data-state=draft] .ds-track i:first-child{background:#d97706;}.ds-status[data-state=draft],.ds-status[data-state=changed]{color:#92400e;}"
+    },
+    {
+      "name": "Segmented Range",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Time-range switch on Visitors; current segment is a surface chip.",
+      "html": "<nav class=\"ds-seg\" aria-label=\"Time range\"><a href=\"#\">7 days</a><a href=\"#\" aria-current=\"page\">30 days</a><a href=\"#\">90 days</a></nav>",
+      "css": ".ds-seg{display:inline-flex;padding:3px;gap:2px;background:#eef2f6;border:1px solid #e2e8f0;border-radius:10px;font-family:\"Bricolage Grotesque\",Arial,sans-serif;}.ds-seg a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:7px;font-size:.8125rem;font-weight:500;color:#475569;text-decoration:none;}.ds-seg a:hover{color:#0f172a;}.ds-seg a:focus-visible{outline:2px solid #047857;outline-offset:2px;}.ds-seg a[aria-current=page]{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.05),0 2px 8px rgba(15,23,42,.04);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Workbench",
+    "overview": "**Creative North Star: \"The Calm Workbench\"**\n\nA two-level workbench for one owner. A slim icon rail picks the area (Home, Content, Website, More), a tinted section panel lists what is inside with live counts, and the work area stays wide and white. The page reads quiet: slate neutrals, hairline borders, flat cards. Colour shows up only when it carries meaning. Emerald marks the primary action, the current selection and anything live. Amber marks an unpublished draft.\n\nDensity is moderate. Body text sits at 15px, controls at 36px and table rows at about 44px, so the screen holds a lot without feeling cramped. Light and dark are built in parallel, and the owner can follow the system setting. The same structure appears in both appearances: in dark mode the canvas sinks to near-black slate, the surfaces lift a step and the emerald brightens to mint.\n\nThe signature is the **publish track**: three 7px dots joined by hairlines, always read with a text label beside them. It shows where every entry stands between draft and live.",
+    "keyCharacteristics": [
+      "Icon rail (76px) plus section panel (236px, or 208px from 1024 to 1199px), sticky on laptop and larger; a drawer on smaller screens.",
+      "Flat surfaces with 1px hairlines and a barely-there ambient shadow; a real lift only on popovers.",
+      "One sans family for all UI; the Petrona serif only on the page title.",
+      "Emerald means action, selection or live. Amber means draft. Nothing else gets a hue.",
+      "Tabular numerals on every number column, stat and axis."
+    ],
+    "rules": [
+      {
+        "name": "The Meaning-Only Hue Rule",
+        "body": "Emerald appears only for the primary action, the current selection, focus and live data. Amber appears only for draft or unpublished state. Red appears only for errors. Every other pixel is slate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Appearance Rule",
+        "body": "Every `--a-*` colour token has a light value and a `.dark` value. A new token is not done until both exist.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Serif Rule",
+        "body": "Petrona is used only for the page title. Card, section, stat and control text is always Bricolage Grotesque.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number that can sit next to another number (stats, table numbers, counts, chart axes and peak) uses `font-variant-numeric: tabular-nums` and is right-aligned in tables.",
+        "section": "typography"
+      },
+      {
+        "name": "The Float-Only Lift Rule",
+        "body": "Only things that float above the page (menus, popovers) get the pop shadow. Cards never lift on hover. Hover changes background tint (3-6% ink) or colour, never position.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do scope every manager rule under `.admin-workspace` and read colours from the `--a-*` tokens, giving each a light and a `.dark` value.",
+      "Do keep controls at 36px with an 8px radius, and keep one primary emerald button per region.",
+      "Do show entry state with the publish track plus its text label, never colour alone.",
+      "Do use tabular numerals for every stat, count and number column, and right-align numbers in tables.",
+      "Do draw icons from the single stroke set (24px grid, 1.75 stroke, `currentColor`) as inline SVG.",
+      "Do lay out work-area grids with container queries on `admin-content`, not viewport media queries.",
+      "Do show real data only, and write empty states as one plain sentence about what will appear and when."
+    ],
+    "donts": [
+      "Don't use pill-shaped buttons, inputs or links; full rounding is only for status dots and the count badge.",
+      "Don't use emerald for decoration, or amber for anything other than unpublished state.",
+      "Don't set card, section or control text in Petrona; the serif is only for the page title.",
+      "Don't lift cards on hover or give in-flow content the pop shadow; it belongs to menus and popovers.",
+      "Don't put inline styles in admin templates; chart geometry uses SVG attributes and colour comes from classes."
+    ]
+  }
+}

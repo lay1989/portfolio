@@ -113,7 +113,9 @@ function initThread() {
     const pen = svg.querySelector('.thread__pen');
     if (!path.getTotalLength) return;
     const animated = motionAllowed();
-    let samples = [], length = 0, stops = [], request = null, current = null, target = 0, easing = null;
+    let samples = [], length = 0, stops = [], request = null, current = null, target = 0, easing = null, last = 0, velocity = 0;
+    // On first load the line draws itself in, after the opening drawing has had a moment.
+    let introDue = animated ? performance.now() + 700 : 0;
 
     const layout = () => {
         const box = page.getBoundingClientRect();
@@ -122,19 +124,29 @@ function initThread() {
         const route = page.dataset.threadMode === 'sections' ? sectionRoute(page, box, at, narrow) : stopRoute(page, box, at, narrow);
         if (!route) { svg.hidden = true; return; }
         svg.hidden = false;
+        // Fonts and images can shift the layout; keep the pen at the same height on the new path.
+        const penY = current === null || !length ? null : path.getPointAtLength(current).y;
         path.setAttribute('d', route.d);
         stops = route.stops;
         length = path.getTotalLength();
-        current = null;
         path.style.strokeDasharray = `${length} ${length}`;
         samples = [];
         for (let s = 0; s <= length; s += 8) samples.push([s, path.getPointAtLength(s).y]);
         samples.push([length, path.getPointAtLength(length).y]);
+        current = penY === null ? null : lengthAt(penY);
         draw();
     };
+    /** Path length at height y, interpolated between samples so the target moves continuously. */
     const lengthAt = y => {
+        if (!Number.isFinite(y)) return 0;
         let best = 0;
-        for (const [s, py] of samples) { if (py <= y) best = s; else if (py > y + 400) break; }
+        for (let i = 0; i < samples.length; i++) {
+            const [s, py] = samples[i];
+            if (py <= y) { best = s; continue; }
+            const [ps, ppy] = samples[i - 1] || [0, py];
+            if (i && py > ppy) best = Math.max(best, ps + (s - ps) * (y - ppy) / (py - ppy));
+            if (py > y + 400) break;
+        }
         return best;
     };
     const render = drawn => {
@@ -143,24 +155,41 @@ function initThread() {
         pen.setAttribute('cx', point.x); pen.setAttribute('cy', point.y);
         svg.toggleAttribute('data-live', animated && drawn > 2 && drawn < length - 2);
     };
-    /** The pen never jumps: it eases toward the reading position at a steady, capped pace,
-     *  so long crossings draw across instead of snapping into place. */
-    const ease = () => {
+    /** The pen follows the scroll on a critically damped spring: it gathers speed and
+     *  settles without bouncing, so wheel steps and lane changes read as one smooth stroke.
+     *  Steady scrolling keeps it a short, constant distance behind; after a long jump
+     *  (a menu link, the End key) it skips the part far above the screen rather than redrawing it. */
+    const ease = now => {
         easing = null;
-        const gap = target - current;
-        if (Math.abs(gap) < 0.5) current = target;
-        else current += Math.sign(gap) * Math.max(1, Math.min(Math.abs(gap) * 0.1, 14));
+        if (now < introDue) { easing = requestAnimationFrame(ease); return; }
+        const dt = Math.min(48, Math.max(8, now - (last || now - 16))) / 1000;
+        last = now;
+        const far = window.innerHeight * 2.5;
+        if (Math.abs(target - current) > far) current = target - Math.sign(target - current) * window.innerHeight;
+        const omega = introDue ? 5 : 16;
+        const offset = current - target;
+        const decay = Math.exp(-omega * dt);
+        const push = (velocity + omega * offset) * dt;
+        velocity = (velocity - omega * push) * decay;
+        current = Math.min(length, Math.max(0, target + (offset + push) * decay));
+        if (!Number.isFinite(current)) { current = target; velocity = 0; }
+        if (Math.abs(target - current) < 0.5 && Math.abs(velocity) < 8) { current = target; velocity = 0; }
         render(current);
         if (current !== target) easing = requestAnimationFrame(ease);
+        else { last = 0; introDue = 0; }
     };
     const draw = () => {
         request = null;
         if (!length) return;
         const box = page.getBoundingClientRect();
-        const reading = window.innerHeight * 0.72 - box.top;
+        // At the top of the page the line runs to the bottom of the screen, inviting a scroll;
+        // once the reader is a screen down it draws to 72% of the screen, just ahead of the eye.
+        const intro = window.innerHeight ? Math.max(0, 1 - window.scrollY / window.innerHeight) : 1;
+        const reading = window.innerHeight * (0.72 + 0.28 * intro) - box.top;
         target = animated ? lengthAt(reading) : length;
         stops.forEach(([stop, y]) => stop.toggleAttribute('data-reached', !animated || y <= reading));
-        if (current === null || !animated) { current = target; render(current); return; }
+        if (!animated) { current = target; render(current); return; }
+        if (current === null) { current = 0; render(0); }
         if (easing === null) easing = requestAnimationFrame(ease);
     };
     const schedule = () => { if (request === null) request = requestAnimationFrame(draw); };
@@ -171,59 +200,6 @@ function initThread() {
     window.addEventListener('load', layout);
     document.fonts?.ready.then(layout);
     layout();
-}
-
-/** Services on wide screens: a drawing board beside the list shows the service being read. */
-function initServiceBoard() {
-    const section = document.getElementById('services');
-    const list = section?.querySelector('#services-list');
-    const rows = list ? [...list.querySelectorAll('.home-service-row')] : [];
-    if (rows.length < 2) return;
-    const board = document.createElement('div');
-    board.className = 'service-board';
-    board.setAttribute('aria-hidden', 'true');
-    rows.forEach((row, index) => {
-        const item = document.createElement('div');
-        item.className = 'service-board__item';
-        item.dataset.index = index;
-        const art = row.querySelector('.home-service-glyph svg')?.cloneNode(true);
-        if (art) { const holder = document.createElement('div'); holder.className = 'service-board__art'; holder.setAttribute('data-draw', ''); holder.append(art); item.append(holder); }
-        const title = document.createElement('p');
-        title.className = 'service-board__title';
-        title.textContent = row.querySelector('.home-service-title')?.textContent.trim() || '';
-        item.append(title);
-        board.append(item);
-    });
-    const counter = document.createElement('p');
-    counter.className = 'service-board__count';
-    board.append(counter);
-    list.before(board);
-    section.classList.add('has-board');
-    const items = [...board.querySelectorAll('.service-board__item')];
-    let active = -1;
-    const show = index => {
-        if (index === active) return;
-        active = index;
-        rows.forEach((row, i) => row.toggleAttribute('data-active', i === index));
-        items.forEach((item, i) => {
-            const on = i === index;
-            item.classList.toggle('is-active', on);
-            const art = item.querySelector('[data-draw]');
-            if (!art) return;
-            if (on) { art.classList.remove('is-drawn'); void art.offsetWidth; art.classList.add('is-drawn'); }
-        });
-        counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(rows.length).padStart(2, '0')}`;
-    };
-    show(0);
-    rows.forEach((row, index) => {
-        row.addEventListener('pointerenter', () => show(index));
-        row.addEventListener('focusin', () => show(index));
-    });
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(entries => {
-        for (const entry of entries) if (entry.isIntersecting) show(rows.indexOf(entry.target));
-    }, { rootMargin: '-48% 0px -48% 0px' });
-    rows.forEach(row => observer.observe(row));
 }
 
 /** The process line fills as the steps are reached. */
@@ -390,7 +366,6 @@ function initReadableDates() {
 export function initLine() {
     initDrawings();
     initThread();
-    initServiceBoard();
     initProcessLine();
     initPlane();
     initNavBehaviour();
