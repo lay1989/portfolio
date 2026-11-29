@@ -13,7 +13,7 @@ function themeDeclarations(theme) {
 /** Resolve authored design tokens once for CSS, Tailwind, and browser motion. */
 function compileDesign(system) {
     if (!validate(system)) throw new Error(`Invalid design file: ${JSON.stringify(validate.errors)}`);
-    const cssLength = /^(?:-?\d*\.?\d+(?:px|rem|em|ch|vw|vh|%)?|clamp\([-\d.,\sremvw%]+\))$/;
+    const cssLength = /^(?:-?\d*\.?\d+(?:px|rem|em|ch|vw|vh|%)?|clamp\([-+\d.,\sremvw%]+\))$/;
     for (const [name, role] of Object.entries(system.type)) {
         if (!system.fonts[role.family] || !Object.hasOwn(system.fontWeights, role.weight)) throw new Error(`Unknown font in type.${name}`);
         for (const prop of ['size', 'lineHeight', 'tracking']) if (!cssLength.test(role[prop])) throw new Error(`Invalid unit in type.${name}.${prop}`);
