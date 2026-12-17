@@ -60,6 +60,8 @@ function homepage(source) {
     service.find('.home-service-glyph').html("{% include 'drawings/' ~ ['glyph-website','glyph-app','glyph-store','glyph-cms','glyph-chart','glyph-automation'][loop.index0 % 6] ~ '.svg' %}");
     service.find('.home-service-tags').html('{% for tag in row.tags %}'+tagRecipe+'{% endfor %}');
     service.find('.home-service-tags').before('{% if row.tags %}').after('{% endif %}');
+    // An optional related article, so each service points to the guide that explains it.
+    service.find('.home-service-description').after("{% if row.get('link_url') %}<a class=\"home-service-read line-link\" href=\"{{ row.link_url }}\">{{ row.get('link_label') or 'Read the guide' }}</a>{% endif %}");
     $('#services-list').html('{% for row in home_sections.services %}'+rowCopy(service.toString(),'service',0,['title','description'])+'{% endfor %}');
     const process=$('#process-container > .home-process-step').first().clone().attr('data-home-item','{{ row.id }}');
     process.find('.home-process-number').text("{{ '%02d'|format(loop.index) }}");

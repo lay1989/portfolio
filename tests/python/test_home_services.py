@@ -70,3 +70,23 @@ def test_old_service_copy_is_not_replaced_by_new_source_defaults(owner, app):
     assert owner.get('/admin/pages/homepage').status_code == 200
     with app.app_context():
         assert db.session.get(ManagedPage, 'homepage').published == before
+
+
+def test_service_can_link_to_a_related_article_on_this_site(owner, app):
+    rows = sections_state(app)
+    rows['services'][0].update(link_url='/blog-appointment-booking-on-your-website.html', link_label='How to add booking to your website')
+    rows['services'][1].update(link_url='', link_label='Ignored without an address')
+    assert owner.post('/admin/pages/homepage', data=sections_form(owner, app, rows, action='publish')).status_code == 302
+    section = service_section(owner.get('/'))
+    assert '<a class="home-service-read line-link" href="/blog-appointment-booking-on-your-website.html">How to add booking to your website</a>' in section
+    assert section.count('home-service-read') == 1
+    assert 'Ignored without an address' not in section
+
+
+def test_service_article_link_must_stay_on_this_site(owner, app):
+    for bad in ('https://example.com/page.html', 'javascript:alert(1)', '/../secret.html', '/blog'):
+        rows = sections_state(app)
+        rows['services'][0]['link_url'] = bad
+        response = owner.post('/admin/pages/homepage', data=sections_form(owner, app, rows, action='publish'))
+        assert response.status_code == 422, bad
+        assert 'href="' + bad not in service_section(owner.get('/'))

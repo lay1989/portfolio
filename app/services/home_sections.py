@@ -10,7 +10,13 @@ SECTION_TYPES = {
     "services": {
         "label": "Services",
         "singular": "Service",
-        "fields": {"title": 180, "description": 1600, "tags": 500},
+        "fields": {
+            "title": 180,
+            "description": 1600,
+            "tags": 500,
+            "link_url": 300,
+            "link_label": 120,
+        },
     },
     "process": {
         "label": "How I work",
@@ -24,6 +30,10 @@ SECTION_TYPES = {
     },
 }
 MAX_ITEMS = 12
+# Fields an item may leave empty when it is published.
+OPTIONAL_FIELDS = {"role", "link_url", "link_label"}
+# A service's related article must be a page on this site, such as /blog-booking.html.
+SITE_PAGE = re.compile(r"^/[A-Za-z0-9][A-Za-z0-9._/-]*\.html$")
 
 
 def repeat_field(name):
@@ -148,9 +158,15 @@ def validate_sections(sections, publishing, clean_inline):
                 value = (
                     clean_inline(value.strip()) if field == "quote" else value.strip()
                 )
+                if field == "link_url" and value and (
+                    not SITE_PAGE.match(value) or ".." in value
+                ):
+                    raise ContentError(
+                        f"{spec['label']}: a related article link must be a page on this site, such as /blog-example.html."
+                    )
                 if (
                     publishing
-                    and field != "role"
+                    and field not in OPTIONAL_FIELDS
                     and not (
                         re.sub(r"<[^>]*>", "", value) if field == "quote" else value
                     ).strip()

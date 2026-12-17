@@ -244,6 +244,7 @@ html.js-motion [data-draw].is-drawn .fl, html.js-motion [data-draw].is-drawn .fl
 .home-service-title { font-family: var(--font-serif); font-weight: var(--serif-weight); font-size: var(--text-h4); line-height: 1.15; transition: translate 0.4s var(--ease-out), color 0.25s; }
 .home-service-copy { display: grid; gap: 0.625rem; }
 .home-service-description { max-width: 34rem; color: var(--muted-foreground); line-height: 1.65; }
+.home-service-read { justify-self: start; font-size: var(--text-small); }
 .home-service-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .home-service-tags li, .tag { padding: 0.25rem 0.625rem; border: 1px solid var(--border); border-radius: 9999px; font-family: var(--font-display); font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); }
 .home-service-row:hover .home-service-title { translate: 0.375rem 0; color: var(--accent); }
